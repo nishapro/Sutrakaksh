@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Student Registration · SutraKaksh{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto mt-6 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+  <h1 class="text-2xl font-bold text-slate-900">Student Registration</h1>
+  <p class="text-sm text-slate-500 mt-1">Register with your active school code, Class (6–12), and Section.</p>
+
+  {% if form.non_field_errors %}
+    <div class="mt-4 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 rounded">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <form method="post" class="mt-5 space-y-4">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">First Name</label>
+        <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" required
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        {% if form.first_name.errors %}<p class="text-xs text-red-600 mt-1">{{ form.first_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Last Name</label>
+        <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Email</label>
+        <input type="email" name="email" value="{{ form.email.value|default:'' }}" required
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        {% if form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Username</label>
+        <input type="text" name="username" value="{{ form.username.value|default:'' }}" required placeholder="e.g. aarav_9a"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        {% if form.username.errors %}<p class="text-xs text-red-600 mt-1">{{ form.username.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">School Code</label>
+        <input type="text" name="school_code" id="reg-school-code"
+               value="{{ form.school_code.value|default:'' }}" required placeholder="e.g. dps"
+               hx-get="{% url 'accounts:classroom_options' %}"
+               hx-trigger="keyup changed delay:300ms, change"
+               hx-target="#reg-grade"
+               hx-include="#reg-school-code"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        {% if form.school_code.errors %}<p class="text-xs text-red-600 mt-1">{{ form.school_code.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Roll No. (Optional)</label>
+        <input type="number" name="roll_number" min="1" max="500" value="{{ form.roll_number.value|default:'' }}"
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Class</label>
+        <select name="grade" id="reg-grade" required
+                hx-get="{% url 'accounts:section_options' %}"
+                hx-trigger="change, htmx:afterSwap"
+                hx-target="#reg-section"
+                hx-include="#reg-school-code, #reg-grade"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+          {% include "accounts/partials/grade_options.html" with school=selected_school school_code=form.school_code.value grades=grades selected_grade=selected_grade %}
+        </select>
+        {% if form.grade.errors %}<p class="text-xs text-red-600 mt-1">{{ form.grade.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Section <span class="text-xs font-normal text-slate-400">(Optional unless multiple)</span></label>
+        <select name="section" id="reg-section"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+          {% include "accounts/partials/section_options.html" with school=selected_school school_code=form.school_code.value sections=sections selected_section=selected_section %}
+        </select>
+        {% if form.section.errors %}<p class="text-xs text-red-600 mt-1">{{ form.section.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Password</label>
+        <input type="password" name="password" required
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        {% if form.password.errors %}<p class="text-xs text-red-600 mt-1">{{ form.password.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Confirm Password</label>
+        <input type="password" name="confirm_password" required
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        {% if form.confirm_password.errors %}<p class="text-xs text-red-600 mt-1">{{ form.confirm_password.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg text-sm">
+      Create Student Account
+    </button>
+  </form>
+
+  <p class="mt-4 text-center text-xs text-slate-500">
+    Already registered or have a Seat Code?
+    <a href="{% url 'accounts:login' %}" class="text-indigo-700 font-semibold hover:underline">Sign In →</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Analytics · {{ classroom }}{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <a href="{% url 'teacher:dashboard' %}" class="text-xs text-slate-500 hover:text-indigo-700">← Teacher Dashboard</a>
+    <h1 class="text-2xl font-bold text-slate-900 mt-1">{{ classroom }} · Completion &amp; Score Matrix</h1>
+    <p class="text-xs text-slate-500 mt-0.5">
+      Showing <strong>{{ enrollments|length }}</strong> of <strong>{{ total_enrolled_count }}</strong> students ·
+      <strong>{{ active_students }}</strong> active ({{ total_questions }} questions assigned).
+    </p>
+  </div>
+  <form method="get" class="flex flex-wrap items-center gap-2">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search student, seat code, or roll..."
+           class="w-64 border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
+    <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+      Search
+    </button>
+    {% if q %}
+      <a href="{% url 'teacher:classroom_analytics' classroom.id %}" class="text-xs text-slate-500 hover:underline">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if weak_units %}
+  <div class="mb-6 bg-white border border-slate-200 rounded-xl p-4">
+    <h2 class="text-xs font-bold uppercase text-slate-500 mb-2">Units Needing Attention (Lowest Avg Score)</h2>
+    <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      {% for u in weak_units %}
+        <div class="border border-slate-200 rounded-lg p-2.5 text-xs">
+          <div class="font-semibold text-slate-900 truncate">{{ u.title }}</div>
+          <div class="text-slate-500 mt-1">Avg: {{ u.avg_score|default_if_none:"0"|floatformat:0 }}% · Done: {{ u.completed_count }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-x-auto shadow-sm">
+  <table class="w-full text-xs text-left">
+    <thead class="bg-slate-50 text-slate-600 uppercase">
+      <tr>
+        <th class="px-4 py-3">Seat Code</th>
+        <th class="px-4 py-3">Student</th>
+        <th class="px-4 py-3">Roll</th>
+        <th class="px-4 py-3">Attempted</th>
+        <th class="px-4 py-3">Passed</th>
+        <th class="px-4 py-3">Total Score</th>
+        <th class="px-4 py-3">Avg Score</th>
+        {% for mod in modules %}
+          <th class="px-4 py-3">{{ mod.title }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for row in matrix %}
+        <tr>
+          <td class="px-4 py-2.5 font-mono font-semibold text-slate-900">{{ row.enrollment.seat_code }}</td>
+          <td class="px-4 py-2.5 text-slate-700">{{ row.enrollment.student.get_full_name|default:row.enrollment.student.username }}</td>
+          <td class="px-4 py-2.5 text-slate-500">{{ row.enrollment.roll_number|default:"-" }}</td>
+          <td class="px-4 py-2.5 font-semibold">{{ row.attempted }}/{{ row.total_questions }}</td>
+          <td class="px-4 py-2.5 text-emerald-700 font-semibold">{{ row.completed }}</td>
+          <td class="px-4 py-2.5 font-bold text-indigo-700">{{ row.total_score }}</td>
+          <td class="px-4 py-2.5">{{ row.avg_score }}%</td>
+          {% for cell in row.cells %}
+            <td class="px-4 py-2.5">
+              <span class="inline-block px-2 py-0.5 rounded font-semibold
+                {% if cell.pct == 100 %}bg-emerald-100 text-emerald-800
+                {% elif cell.pct > 0 %}bg-amber-100 text-amber-800
+                {% else %}bg-slate-100 text-slate-500{% endif %}">
+                {{ cell.done }}/{{ cell.total }} ({{ cell.pct }}%)
+              </span>
+            </td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="12" class="px-4 py-6 text-center text-slate-500">No students enrolled yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

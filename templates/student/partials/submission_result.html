@@ -1,0 +1,68 @@
+<div id="submission-result"
+     {% if not submission.is_terminal %}
+       hx-get="{% url 'labs:submission_status' submission.id %}"
+       hx-trigger="every 1s"
+       hx-swap="outerHTML"
+     {% endif %}
+     class="rounded-xl border p-4 text-sm
+       {% if submission.status == 'PASSED' %}bg-emerald-50 border-emerald-300
+       {% elif submission.status == 'PARTIAL' %}bg-amber-50 border-amber-300
+       {% elif submission.is_terminal %}bg-red-50 border-red-300
+       {% else %}bg-slate-100 border-slate-300{% endif %}">
+
+  <div class="flex items-center justify-between gap-3">
+    <div class="font-bold">
+      {% if not submission.is_terminal %}
+        Evaluating Submission #{{ submission.id }}… ({{ submission.get_status_display }})
+      {% else %}
+        {{ submission.get_status_display }} · {{ submission.passed_cases }}/{{ submission.total_cases }} Test Cases Passed ({{ submission.score }}%)
+      {% endif %}
+    </div>
+    {% if submission.exec_time_ms %}
+      <span class="text-xs text-slate-600">{{ submission.exec_time_ms }} ms</span>
+    {% endif %}
+  </div>
+
+  {% if submission.error_message %}
+    <pre class="mt-2 bg-slate-900 text-rose-200 text-xs p-3 rounded-lg overflow-x-auto">{{ submission.error_message }}</pre>
+  {% endif %}
+
+  {% if case_results %}
+    <div class="mt-3 space-y-2">
+      {% for tc in case_results %}
+        <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-xs">
+          <div class="flex items-center justify-between font-semibold">
+            <span>
+              Test Case #{{ tc.index }}
+              {% if tc.is_sample %}<span class="text-slate-400 font-normal">(Sample)</span>{% else %}<span class="text-slate-400 font-normal">(Hidden)</span>{% endif %}
+            </span>
+            <span class="{% if tc.passed %}text-emerald-700{% else %}text-red-700{% endif %}">
+              {% if tc.passed %}PASS{% else %}FAIL ({{ tc.status_desc }}){% endif %}
+            </span>
+          </div>
+          {% if tc.is_sample and not tc.passed %}
+            <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px]">
+              <div><span class="text-slate-400 block">Input</span><pre class="bg-slate-50 p-1.5 rounded">{{ tc.input_data|default:"(empty)" }}</pre></div>
+              <div><span class="text-slate-400 block">Expected</span><pre class="bg-slate-50 p-1.5 rounded">{{ tc.expected_output }}</pre></div>
+              <div><span class="text-slate-400 block">Your Output</span><pre class="bg-rose-50 p-1.5 rounded">{{ tc.actual_output|default:"(empty)" }}</pre></div>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if submission.is_terminal and submission.status != 'PASSED' %}
+    <div class="mt-3">
+      <button type="button"
+              hx-post="{% url 'labs:submission_hint' submission.id %}"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+              hx-target="#hint-container"
+              hx-swap="innerHTML"
+              class="text-xs font-semibold bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-lg">
+        Need a Hint? (Socratic Tutor)
+      </button>
+      <div id="hint-container"></div>
+    </div>
+  {% endif %}
+</div>

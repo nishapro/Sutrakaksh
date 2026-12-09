@@ -1,0 +1,14 @@
+{% if not school and school_code %}
+  <option value="">No school found for code "{{ school_code }}"</option>
+{% elif school and not school.has_active_access %}
+  <option value="">School "{{ school.name }}" does not have active access</option>
+{% elif classrooms %}
+  <option value="">-- Select Class &amp; Section --</option>
+  {% for item in classrooms %}
+    <option value="{{ item.obj.id }}" {% if item.obj.remaining_seats == 0 %}disabled{% endif %}>
+      {{ item.label }} ({{ item.obj.remaining_seats }}/{{ item.obj.effective_max_students }} seats open)
+    </option>
+  {% endfor %}
+{% else %}
+  <option value="">Enter your school code above to load classes</option>
+{% endif %}

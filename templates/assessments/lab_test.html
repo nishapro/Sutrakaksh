@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ lab_test.title }} · Timed Lab Test{% endblock %}
+
+{% block content %}
+<div class="bg-white border border-slate-200 rounded-xl p-4 mb-4 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-lg font-bold text-slate-900">{{ lab_test.title }}</h1>
+    <p class="text-xs text-slate-500">{{ lab_test.classroom }} · Current Score: <strong>{{ attempt.total_score }}</strong> · Tab Switches: <span id="tab-switch-count">{{ attempt.tab_switch_count }}</span></p>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="bg-slate-900 text-amber-300 font-mono text-sm px-3 py-1.5 rounded-lg" id="test-timer" data-seconds="{{ remaining_seconds }}">
+      --:--
+    </div>
+    {% if not attempt.is_finalized %}
+      <form method="post" action="{% url 'assessments_student:finalize_test' lab_test.id %}">
+        {% csrf_token %}
+        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+          Finish Test
+        </button>
+      </form>
+    {% else %}
+      <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-lg">Finalized</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="flex gap-2 mb-4 overflow-x-auto">
+  {% for tp in test_problems %}
+    <a href="?q={{ forloop.counter }}"
+       class="px-3 py-1.5 rounded-lg text-xs font-semibold border
+              {% if forloop.counter == active_idx %}bg-indigo-700 text-white border-indigo-700{% else %}bg-white text-slate-700 border-slate-200 hover:bg-slate-50{% endif %}">
+      Q{{ forloop.counter }}: {{ tp.problem.lesson_unit.title }} ({{ tp.max_marks }}m)
+    </a>
+  {% endfor %}
+</div>
+
+{% if active_tp %}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+      <h2 class="font-bold text-slate-900">Q{{ active_idx }}. {{ active_tp.problem.lesson_unit.title }}</h2>
+      <div class="text-sm text-slate-700 space-y-2">{{ statement_html|safe }}</div>
+      {% if sample_cases %}
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="text-xs font-bold uppercase text-slate-500">Sample Case</div>
+          <pre class="bg-slate-50 p-2 rounded text-xs font-mono">Input: {{ sample_cases.0.input_data|default:"(none)" }}
+Output: {{ sample_cases.0.expected_output }}</pre>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="lg:col-span-7 space-y-3">
+      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div id="monaco-container" class="h-[340px] w-full"></div>
+      </div>
+
+      <form id="test-submit-form"
+            hx-post="{% url 'labs:submit_code' active_tp.problem.id %}"
+            hx-target="#grading-output"
+            hx-swap="innerHTML"
+            class="flex items-center justify-between bg-white border border-slate-200 rounded-xl p-3">
+        {% csrf_token %}
+        <input type="hidden" name="lab_test_id" value="{{ lab_test.id }}" />
+        <textarea name="code" id="code-input" class="hidden">{{ initial_code }}</textarea>
+        <button type="submit" {% if attempt.is_finalized or attempt.is_expired %}disabled{% endif %}
+                class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+          Submit Answer
+        </button>
+        <span class="text-xs text-slate-500">Best score per question counts toward test total.</span>
+      </form>
+      <div id="grading-output"></div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.js"></script>
+<script src="{% static 'js/exam_proctor.js' %}"></script>
+<script>
+  (function () {
+    const codeField = document.getElementById("code-input");
+    if (codeField) {
+      require.config({ paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs" } });
+      require(["vs/editor/editor.main"], function () {
+        window.sutraEditor = monaco.editor.create(document.getElementById("monaco-container"), {
+          value: codeField.value,
+          language: "{{ active_tp.problem.language|default:'python' }}",
+          theme: "vs-dark",
+          minimap: { enabled: false },
+          fontSize: 14,
+          automaticLayout: true
+        });
+        window.sutraEditor.onDidChangeModelContent(function () {
+          codeField.value = window.sutraEditor.getValue();
+        });
+      });
+      document.getElementById("test-submit-form").addEventListener("htmx:configRequest", function () {
+        if (window.sutraEditor) codeField.value = window.sutraEditor.getValue();
+      });
+    }
+
+    window.initExamProctor({
+      beaconUrl: "{% url 'assessments_student:tab_beacon' lab_test.id %}",
+      csrfToken: "{{ csrf_token }}",
+      lockCopyPaste: {{ lab_test.lock_copy_paste|yesno:"true,false" }},
+      isFinalized: {{ attempt.is_finalized|yesno:"true,false" }}
+    });
+  })();
+</script>
+{% endblock %}

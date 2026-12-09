@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard · SutraKaksh{% endblock %}
+
+{% block content %}
+{% if messages %}
+  <div class="mb-4 space-y-2">
+    {% for message in messages %}
+      <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold px-4 py-2.5 rounded-lg">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Teacher Lab Dashboard</h1>
+    <p class="text-sm text-slate-500">Manage classrooms, sections, DPDP-safe seat codes, and timed practical tests.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <form method="post" action="{% url 'teacher:create_classroom' %}" class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+      {% csrf_token %}
+      <input type="hidden" name="filter_grade" value="{{ grade_filter }}" />
+      <input type="hidden" name="filter_section" value="{{ section_filter }}" />
+      <input type="hidden" name="filter_q" value="{{ q }}" />
+      <select name="grade" class="text-xs border border-slate-300 rounded px-2 py-1 bg-white">
+        <option value="6">Class 6</option>
+        <option value="7">Class 7</option>
+        <option value="8">Class 8</option>
+        <option value="9" selected>Class 9</option>
+        <option value="10">Class 10</option>
+        <option value="11">Class 11</option>
+        <option value="12">Class 12</option>
+      </select>
+      <input type="text" name="section" placeholder="Sec (optional)" maxlength="10"
+             class="w-28 text-xs border border-slate-300 rounded px-2 py-1" />
+      <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1 rounded">
+        + Add Class / Sec
+      </button>
+    </form>
+    <a href="{% url 'teacher:export_curriculum_xlsx' %}"
+       class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+      CBSE 2026–27 Workbook (.xlsx)
+    </a>
+    <a href="{% url 'teacher:question_list' %}"
+       class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+      Question Bank &amp; Videos
+    </a>
+    <a href="{% url 'teacher:create_question' %}"
+       class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+      + Add Coding Question
+    </a>
+    <a href="{% url 'teacher:create_lab_test' %}"
+       class="bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+      + New Lab Test
+    </a>
+  </div>
+</div>
+
+<!-- Class, Section & Student Search Filter Bar -->
+<form method="get" class="bg-white border border-slate-200 rounded-xl p-4 mb-5 flex flex-wrap items-center gap-3 shadow-sm">
+  <select name="grade" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+    <option value="">All Classes (6–12)</option>
+    {% for g in available_grades %}
+      <option value="{{ g }}" {% if grade_filter == g|stringformat:"s" %}selected{% endif %}>Class {{ g }}</option>
+    {% endfor %}
+  </select>
+  {% if has_multiple_sections %}
+  <select name="section" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+    <option value="">All Sections</option>
+    {% for sec in available_sections %}
+      <option value="{{ sec }}" {% if section_filter == sec %}selected{% endif %}>Section {{ sec }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <input type="text" name="q" value="{{ q }}"
+         placeholder="Search class (e.g. 9A), student name, username, or seat code..."
+         class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+  <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
+    Search / Filter
+  </button>
+  {% if grade_filter or section_filter or q %}
+    <a href="{% url 'teacher:dashboard' %}" class="text-xs text-slate-600 hover:text-slate-900 underline px-2">Reset</a>
+  {% endif %}
+  <span class="text-xs text-slate-500 ml-auto">
+    Showing <strong>{{ classrooms|length }}</strong> of <strong>{{ total_classrooms_count }}</strong> classrooms
+  </span>
+</form>
+
+{% if q %}
+  <div class="bg-white border border-indigo-200 rounded-xl overflow-hidden shadow-sm mb-6">
+    <div class="px-5 py-3 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-indigo-950">Matching Students for "{{ q }}" ({{ matching_students|length }})</h2>
+    </div>
+    {% if matching_students %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 uppercase">
+            <tr>
+              <th class="px-4 py-2.5">Seat Code</th>
+              <th class="px-4 py-2.5">Username</th>
+              <th class="px-4 py-2.5">Name</th>
+              <th class="px-4 py-2.5">Class &amp; Section</th>
+              <th class="px-4 py-2.5 text-right">Open Class Matrix</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for enr in matching_students %}
+              <tr>
+                <td class="px-4 py-2.5 font-mono font-semibold text-slate-900">{{ enr.seat_code }}</td>
+                <td class="px-4 py-2.5 text-slate-700">{{ enr.student.username }}</td>
+                <td class="px-4 py-2.5 text-slate-700">{{ enr.student.get_full_name|default:"-" }}</td>
+                <td class="px-4 py-2.5 font-semibold text-indigo-800">Class {{ enr.classroom.grade }}{{ enr.classroom.section }}</td>
+                <td class="px-4 py-2.5 text-right">
+                  <a href="{% url 'teacher:classroom_analytics' enr.classroom.id %}?q={{ enr.seat_code|urlencode }}"
+                     class="text-indigo-700 hover:underline font-semibold">
+                    View Student Progress →
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="px-5 py-3 text-xs text-slate-500">No students matched "{{ q }}" in the selected class/section filter.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+  {% for cls in classrooms %}
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold text-indigo-700 uppercase">{{ cls.school.name }}</div>
+        <h2 class="text-lg font-bold text-slate-900 mt-1">Class {{ cls.grade }}{{ cls.section }} ({{ cls.academic_year }})</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          {{ cls.student_count }} / {{ cls.effective_max_students }} students enrolled
+          {% if not cls.school.has_active_access %}<span class="text-red-600 font-semibold">· School Access Inactive</span>{% endif %}
+        </p>
+      </div>
+      <div class="space-y-2 pt-3 border-t border-slate-100">
+        <a href="{% url 'teacher:classroom_analytics' cls.id %}"
+           class="block text-center bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 rounded-lg">
+          View Progress Matrix →
+        </a>
+        <form method="post" action="{% url 'teacher:update_capacity' cls.id %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="filter_grade" value="{{ grade_filter }}" />
+          <input type="hidden" name="filter_section" value="{{ section_filter }}" />
+          <input type="hidden" name="filter_q" value="{{ q }}" />
+          <label class="text-[11px] text-slate-500 whitespace-nowrap">Class Limit:</label>
+          <input type="number" name="max_students" value="{{ cls.effective_max_students }}" min="1" max="500"
+                 class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs" />
+          <button type="submit"
+                  class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold py-1.5 rounded-lg">
+            Update Limit
+          </button>
+        </form>
+        <form method="post" action="{% url 'teacher:generate_seats' cls.id %}" class="flex gap-2">
+          {% csrf_token %}
+          <input type="number" name="count" value="10" min="1" max="100"
+                 class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs" />
+          <button type="submit"
+                  class="flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold py-1.5 rounded-lg">
+            + Generate Seat Codes (CSV)
+          </button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-span-full bg-white border border-slate-200 rounded-xl p-6 text-slate-500 text-sm">
+      No classrooms found for your school yet.
+    </div>
+  {% endfor %}
+</div>
+
+<section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+  <div class="px-5 py-4 border-b border-slate-100">
+    <h2 class="font-bold text-slate-900">Timed Lab Tests</h2>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-5 py-3">Test</th>
+          <th class="px-5 py-3">Classroom</th>
+          <th class="px-5 py-3">Duration</th>
+          <th class="px-5 py-3">Attempts</th>
+          <th class="px-5 py-3 text-right">Marksheet</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for test in lab_tests %}
+          <tr>
+            <td class="px-5 py-3 font-medium text-slate-900">{{ test.title }}</td>
+            <td class="px-5 py-3 text-slate-600">{{ test.classroom }}</td>
+            <td class="px-5 py-3 text-slate-600">{{ test.duration_mins }} mins</td>
+            <td class="px-5 py-3 text-slate-600">{{ test.attempt_count }}</td>
+            <td class="px-5 py-3 text-right">
+              <a href="{% url 'teacher:export_test_xlsx' test.id %}"
+                 class="text-xs font-semibold text-indigo-700 hover:underline">
+                Download .xlsx
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="px-5 py-4 text-slate-500">No lab tests scheduled yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

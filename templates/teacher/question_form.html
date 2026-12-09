@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Add Coding Question · SutraKaksh{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+  <a href="{% url 'teacher:dashboard' %}" class="text-xs text-slate-500 hover:text-indigo-700">← Teacher Dashboard</a>
+  <h1 class="text-xl font-bold text-slate-900 mt-2">Add Your Own Coding Question</h1>
+  <p class="text-xs text-slate-500 mt-1">Creates an auto-evaluated i-Design coding problem with sample &amp; hidden test cases.</p>
+
+  <form method="post" class="mt-5 space-y-4">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Course (Class &amp; Language)</label>
+        <select name="course_id" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          {% for c in courses %}
+            <option value="{{ c.id }}">Class {{ c.grade }} · {{ c.title }} ({{ c.language|upper }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Module Name</label>
+        <input type="text" name="module_title" value="Custom Practice Questions" required
+               class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-700">Question Title</label>
+      <input type="text" name="title" required placeholder="e.g. Check Palindrome String"
+             class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-700">Problem Statement (Markdown supported)</label>
+      <textarea name="statement_md" rows="4" required placeholder="Read an input string and print YES if palindrome..."
+                class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Starter Code (Optional)</label>
+        <textarea name="starter_code" rows="4" placeholder="# Write starter code here..."
+                  class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg px-3 py-2"></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Setup SQL / MongoDB JSON / Companion HTML (Optional)</label>
+        <textarea name="setup_sql" rows="4" placeholder="Only needed for SQL, MongoDB, or CSS labs"
+                  class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg px-3 py-2"></textarea>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Reference Solution Code (Teacher-Only)</label>
+        <textarea name="editorial_code" rows="4" placeholder="# Full working solution for teacher reference"
+                  class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg px-3 py-2"></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Solution Video URL (Teacher-Only, Optional)</label>
+        <input type="url" name="solution_video_url" placeholder="https://www.youtube.com/watch?v=..."
+               class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <p class="text-[11px] text-slate-500 mt-1">Only visible in the Teacher section, never shown to students.</p>
+      </div>
+    </div>
+
+    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50 space-y-3">
+      <h2 class="text-xs font-bold uppercase text-slate-600">Test Case 1 (Sample — Visible to Students)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Sample Input (stdin)</label>
+          <textarea name="sample_input" rows="2" class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Sample Expected Output *</label>
+          <textarea name="sample_output" rows="2" required class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50 space-y-3">
+      <h2 class="text-xs font-bold uppercase text-slate-600">Test Case 2 (Hidden — Optional Anti-Cheat Case)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Hidden Input (stdin)</label>
+          <textarea name="hidden_input" rows="2" class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Hidden Expected Output</label>
+          <textarea name="hidden_output" rows="2" class="mt-1 w-full font-mono text-xs border border-slate-300 rounded-lg p-2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg text-sm">
+      Save &amp; Open Question →
+    </button>
+  </form>
+</div>
+{% endblock %}

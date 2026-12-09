@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Question Bank & Teacher Solutions · SutraKaksh{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <a href="{% url 'teacher:dashboard' %}" class="text-xs text-slate-500 hover:text-indigo-700">← Teacher Dashboard</a>
+    <h1 class="text-2xl font-bold text-slate-900 mt-1">Question Bank &amp; Teacher Video Solutions</h1>
+    <p class="text-xs text-slate-500 mt-0.5">
+      Stored in database tables <code>curriculum_lessonunit</code>, <code>curriculum_problem</code>, <code>curriculum_testcase</code>, and <code>curriculum_analysequestion</code>.
+    </p>
+  </div>
+  <a href="{% url 'teacher:create_question' %}"
+     class="bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+    + Add Coding Question
+  </a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="bg-white border border-slate-200 rounded-xl p-4 mb-5 flex flex-wrap items-center gap-3">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search question title, chapter, or course..."
+         class="flex-1 min-w-[220px] border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+  <select name="grade" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+    <option value="">All Classes (6–12)</option>
+    {% for g in grades %}
+      <option value="{{ g }}" {% if grade_filter == g|stringformat:"s" %}selected{% endif %}>Class {{ g }}</option>
+    {% endfor %}
+  </select>
+  <select name="language" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+    <option value="">All Languages</option>
+    {% for val, label in languages %}
+      <option value="{{ val }}" {% if lang_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="question_type" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+    <option value="">All Question Types</option>
+    {% for val, label in question_types %}
+      <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+    Search / Filter
+  </button>
+  {% if q or grade_filter or lang_filter or type_filter %}
+    <a href="{% url 'teacher:question_list' %}" class="text-xs text-slate-500 hover:underline">Reset</a>
+  {% endif %}
+</form>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-x-auto shadow-sm">
+  <table class="w-full text-xs text-left">
+    <thead class="bg-slate-50 text-slate-600 uppercase">
+      <tr>
+        <th class="px-4 py-3">ID</th>
+        <th class="px-4 py-3">Class</th>
+        <th class="px-4 py-3">Language</th>
+        <th class="px-4 py-3">Module</th>
+        <th class="px-4 py-3">Question Title</th>
+        <th class="px-4 py-3">Type</th>
+        <th class="px-4 py-3">Test Cases</th>
+        <th class="px-4 py-3">Teacher Video</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for u in units %}
+        <tr>
+          <td class="px-4 py-3 font-mono text-slate-500">#{{ u.id }}</td>
+          <td class="px-4 py-3 font-semibold">Class {{ u.module.course.grade }}</td>
+          <td class="px-4 py-3 uppercase font-semibold text-indigo-700">{{ u.module.course.language }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ u.module.title }}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900">{{ u.title }}</td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-700">{{ u.get_question_type_display }}</span>
+          </td>
+          <td class="px-4 py-3">
+            {% if u.problem %}{{ u.problem.test_cases.count }}{% else %}{{ u.analyse_questions.count }} Qs{% endif %}
+          </td>
+          <td class="px-4 py-3">
+            {% if u.problem and u.problem.solution_video_url %}
+              <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">Added</span>
+            {% elif u.problem %}
+              <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Pending</span>
+            {% else %}
+              <span class="text-slate-400">-</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+            {% if u.problem %}
+              <a href="{% url 'teacher:question_solution' u.problem.id %}"
+                 class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded font-semibold">
+                Teacher Solution &amp; Video
+              </a>
+            {% else %}
+              <a href="{% url 'curriculum:unit_detail' u.id %}" class="text-indigo-700 hover:underline font-semibold">Open</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="px-4 py-6 text-center text-slate-500">No questions match your filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

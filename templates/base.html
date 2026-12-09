@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SutraKaksh · Coding & AI Lab{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <header class="bg-indigo-950 text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="{% url 'home' %}" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+        <span class="bg-amber-400 text-indigo-950 px-2 py-0.5 rounded text-sm font-extrabold">SK</span>
+        <span>SutraKaksh</span>
+        <span class="text-xs font-normal text-indigo-200 hidden sm:inline">Classes 6–12 Coding &amp; AI Lab</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        {% if not user.is_authenticated or not user.is_student %}
+          <a href="{% url 'explore_courses' %}" class="hover:text-amber-300">Explore Syllabus</a>
+        {% endif %}
+        {% if user.is_authenticated %}
+          {% if user.is_teacher or user.is_school_admin %}
+            <a href="{% url 'teacher:dashboard' %}" class="hover:text-amber-300">Teacher Dashboard</a>
+            <a href="{% url 'teacher:question_list' %}" class="hover:text-amber-300">Question Bank</a>
+          {% endif %}
+          <a href="{% url 'curriculum:course_list' %}" class="hover:text-amber-300">Courses</a>
+          <a href="{% url 'curriculum:student_dashboard' %}" class="hover:text-amber-300">My Dashboard</a>
+          {% if user.is_superadmin %}
+            <a href="{% url 'admin:index' %}" class="hover:text-amber-300">CMS Admin</a>
+          {% endif %}
+          <span class="text-indigo-200 border-l border-indigo-800 pl-3">{{ user.username }}</span>
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="bg-indigo-800 hover:bg-indigo-700 px-2.5 py-1 rounded text-xs">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="hover:text-amber-300">Sign In</a>
+          <a href="{% url 'accounts:register' %}" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-semibold px-3 py-1 rounded text-xs">
+            Student Register
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <!-- Brand & Trust Pitch -->
+      <div class="md:col-span-5 space-y-3">
+        <a href="{% url 'home' %}" class="inline-flex items-center gap-2 font-bold text-lg text-white tracking-tight">
+          <span class="bg-amber-400 text-indigo-950 px-2 py-0.5 rounded text-sm font-extrabold">SK</span>
+          <span>SutraKaksh</span>
+        </a>
+        <p class="text-sm text-slate-300 leading-relaxed max-w-md">
+          India's automated Coding, CT&amp;AI &amp; Practical Lab platform for Classes 6–12. Empowering school students,
+          CS/AI teachers, and computer labs with structured practice and instant evaluation.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold">
+          <span class="bg-indigo-900/70 border border-indigo-700/60 text-indigo-200 px-2.5 py-1 rounded-full">CBSE 2026–27 Aligned</span>
+          <span class="bg-emerald-900/50 border border-emerald-700/60 text-emerald-200 px-2.5 py-1 rounded-full">DPDP-Safe Lab Access</span>
+          <span class="bg-amber-900/50 border border-amber-700/60 text-amber-200 px-2.5 py-1 rounded-full">Auto-Graded Labs</span>
+        </div>
+      </div>
+
+      <!-- Curriculum Links -->
+      <div class="md:col-span-3 space-y-2.5 text-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">CBSE Curriculum (6–12)</div>
+        <ul class="space-y-1.5 text-slate-400">
+          <li><a href="{% url 'explore_courses' %}" class="hover:text-white transition">All Published Courses</a></li>
+          <li><a href="{% url 'explore_courses' %}?grade=6" class="hover:text-white transition">Classes 6–8 · CT&amp;AI &amp; Kaushal Bodh</a></li>
+          <li><a href="{% url 'explore_courses' %}?grade=9" class="hover:text-white transition">Classes 9–10 · IT, AI &amp; DS</a></li>
+          <li><a href="{% url 'explore_courses' %}?grade=12" class="hover:text-white transition">Classes 11–12 · CS, IP, IT, AI &amp; DS</a></li>
+          <li><a href="{% url 'explore_courses' %}?classification=OFFICIALLY_PRESCRIBED" class="hover:text-white transition">Officially Prescribed Syllabus</a></li>
+        </ul>
+      </div>
+
+      <!-- Platform & Access -->
+      <div class="md:col-span-2 space-y-2.5 text-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Platform</div>
+        <ul class="space-y-1.5 text-slate-400">
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:post_login' %}" class="hover:text-white transition">My Dashboard</a></li>
+          <li><a href="{% url 'curriculum:course_list' %}" class="hover:text-white transition">My Enrolled Courses</a></li>
+          {% else %}
+          <li><a href="{% url 'accounts:login' %}" class="hover:text-white transition">Sign In</a></li>
+          <li><a href="{% url 'accounts:register' %}" class="hover:text-white transition">Student Register</a></li>
+          {% endif %}
+          <li><a href="{% url 'explore_courses' %}" class="hover:text-white transition">Browse Syllabus</a></li>
+        </ul>
+      </div>
+
+      <!-- Supported Lab Tracks & Contact -->
+      <div class="md:col-span-2 space-y-2.5 text-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Lab Tracks</div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">Python</span>
+          <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">SQL</span>
+          <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">C / C++</span>
+          <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">HTML / CSS</span>
+          <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">MongoDB</span>
+          <span class="bg-slate-800 text-slate-200 px-2 py-0.5 rounded">CT &amp; AI</span>
+        </div>
+        <div class="pt-2 text-xs text-slate-400 space-y-1">
+          <div>sutrakaksh.com</div>
+          <div>
+            <a href="tel:+916200734054" class="text-white font-semibold hover:text-amber-300">+91 62007 34054</a>
+          </div>
+          <div>
+            <a href="https://wa.me/916200734054" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline">
+              WhatsApp Demo →
+            </a>
+          </div>
+          <div>
+            <a href="mailto:support@sutrakaksh.com" class="text-amber-300 hover:underline">support@sutrakaksh.com</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-800/80 bg-slate-950/90">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <div>SutraKaksh · Learn → Analyse → Design · Built for Indian Schools (Classes 6–12)</div>
+        <div class="text-slate-500">Trusted by Teachers, Computer Labs &amp; Young Coders Across India</div>
+      </div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

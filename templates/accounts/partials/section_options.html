@@ -1,0 +1,21 @@
+{% if not school and school_code %}
+  <option value="">--</option>
+{% elif school and not school.has_active_access %}
+  <option value="">Inactive</option>
+{% elif sections|length > 1 %}
+  {% for cls in sections %}
+    <option value="{{ cls.section }}"
+            {% if cls.section|upper == selected_section %}selected{% endif %}
+            {% if cls.remaining_seats == 0 %}disabled{% endif %}>
+      {% if cls.section %}Section {{ cls.section }}{% else %}Default (No Section){% endif %} ({{ cls.remaining_seats }}/{{ cls.effective_max_students }} left)
+    </option>
+  {% endfor %}
+{% elif sections|length == 1 %}
+  {% with cls=sections.0 %}
+    <option value="{{ cls.section }}" selected {% if cls.remaining_seats == 0 %}disabled{% endif %}>
+      {% if cls.section %}Single Section · {{ cls.section }}{% else %}No Section (Default){% endif %} ({{ cls.remaining_seats }}/{{ cls.effective_max_students }} left)
+    </option>
+  {% endwith %}
+{% else %}
+  <option value="">Select Class first</option>
+{% endif %}

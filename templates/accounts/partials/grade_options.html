@@ -1,0 +1,12 @@
+{% if not school and school_code %}
+  <option value="">No school "{{ school_code }}"</option>
+{% elif school and not school.has_active_access %}
+  <option value="">School access inactive</option>
+{% elif grades %}
+  <option value="">-- Select Class --</option>
+  {% for g in grades %}
+    <option value="{{ g }}" {% if g == selected_grade %}selected{% endif %}>Class {{ g }}</option>
+  {% endfor %}
+{% else %}
+  <option value="">Enter school code</option>
+{% endif %}
