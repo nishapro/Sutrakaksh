@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -62,38 +64,27 @@ def _upsert_problem(unit: LessonUnit, cases: list[dict], **defaults) -> Problem:
 
 
 class Command(BaseCommand):
-    help = "Seed Class 6-12 courses (HTML, CSS, Python, C, C++, SQL, MongoDB) with MCQ, Flow-Diagram, Coding, and Brainstorming questions."
+    help = (
+        "Seed Class 6-12 CBSE & enrichment courses and question banks. "
+        "Pass --with-demo-users in local DEBUG mode to also create pilot accounts with generated passwords."
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--with-demo-users",
+            action="store_true",
+            help="Create local pilot school and demo accounts with random generated passwords (DEBUG=True only).",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        with_demo_users = bool(options.get("with_demo_users"))
+        if with_demo_users and not settings.DEBUG:
+            raise CommandError(
+                "Refusing to create demo users when DEBUG=False. Create production users with createsuperuser."
+            )
+
         User = get_user_model()
-
-        admin_user, created = User.objects.get_or_create(
-            username="admin",
-            defaults={"role": User.Role.SUPERADMIN, "is_staff": True, "is_superuser": True},
-        )
-        if created:
-            admin_user.set_password("admin1234")
-            admin_user.save()
-
-        school, _ = School.objects.update_or_create(
-            code="dps",
-            defaults={
-                "name": "Delhi Public School (Pilot)",
-                "board": School.Board.CBSE,
-                "plan": School.Plan.PILOT,
-                "is_active": True,
-                "default_class_capacity": 50,
-                "max_students": None,
-            },
-        )
-        teacher, created = User.objects.get_or_create(
-            username="teacher_dps",
-            defaults={"role": User.Role.TEACHER, "school": school},
-        )
-        if created:
-            teacher.set_password("teach1234")
-            teacher.save()
 
         # Seed official CBSE 2026-27 Master Curriculum (Classes 6-12) first
         cbse_courses = seed_cbse_2026_27_curriculum()
@@ -715,9 +706,47 @@ class Command(BaseCommand):
             ],
         )
 
+        if not with_demo_users:
+            self.stdout.write(
+                self.style.SUCCESS(
+                    "Seeded SutraKaksh Class 6-12 syllabus and question banks "
+                    "(no user accounts created; run `createsuperuser` for admin access)."
+                )
+            )
+            return
+
         # ------------------------------------------------------------------
-        # Classrooms (All Grades 6-12 with Section A & Section B — strictly matched to their own grade!)
+        # Optional Local Dev Pilot School, Classrooms & Generated Demo Accounts
         # ------------------------------------------------------------------
+        admin_user, admin_created = User.objects.get_or_create(
+            username="admin",
+            defaults={"role": User.Role.SUPERADMIN, "is_staff": True, "is_superuser": True},
+        )
+        admin_pw = secrets.token_urlsafe(10) if admin_created else "(existing — unchanged)"
+        if admin_created:
+            admin_user.set_password(admin_pw)
+            admin_user.save()
+
+        school, _ = School.objects.update_or_create(
+            code="dps",
+            defaults={
+                "name": "Delhi Public School (Pilot)",
+                "board": School.Board.CBSE,
+                "plan": School.Plan.PILOT,
+                "is_active": True,
+                "default_class_capacity": 50,
+                "max_students": None,
+            },
+        )
+        teacher, teacher_created = User.objects.get_or_create(
+            username="teacher_dps",
+            defaults={"role": User.Role.TEACHER, "school": school},
+        )
+        teacher_pw = secrets.token_urlsafe(10) if teacher_created else "(existing — unchanged)"
+        if teacher_created:
+            teacher.set_password(teacher_pw)
+            teacher.save()
+
         grade_courses_map = {
             6: [cbse_courses["c6_ctai"], cbse_courses["c6_kb"], c_html],
             7: [cbse_courses["c7_ctai"], cbse_courses["c7_kb"], c_css],
@@ -741,20 +770,23 @@ class Command(BaseCommand):
                 if grade == 9 and sec == "A":
                     cls9 = cls_obj
 
+        student_creds = []
         for roll in range(1, 4):
             seat = f"DPS-9A-{roll:02d}"
             stu, stu_created = User.objects.get_or_create(
                 username=seat,
                 defaults={"role": User.Role.STUDENT, "school": school},
             )
+            stu_pw = secrets.token_urlsafe(10) if stu_created else "(existing — unchanged)"
             if stu_created:
-                stu.set_password("pilot123")
+                stu.set_password(stu_pw)
                 stu.save()
             StudentEnrollment.objects.get_or_create(
                 classroom=cls9,
                 student=stu,
                 defaults={"seat_code": seat, "roll_number": roll},
             )
+            student_creds.append(f"  Student: {seat} / {stu_pw}")
 
         now = timezone.now()
         test, test_created = LabTest.objects.get_or_create(
@@ -773,9 +805,9 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                "Seeded SutraKaksh Class 6-12 syllabus (HTML, CSS, C, Python, C++, SQL, MongoDB)!\n"
-                "  Admin:   admin / admin1234\n"
-                "  Teacher: teacher_dps / teach1234\n"
-                "  Student: DPS-9A-01 / pilot123"
+                "Seeded SutraKaksh Class 6-12 syllabus + local demo accounts!\n"
+                f"  Admin:   admin / {admin_pw}\n"
+                f"  Teacher: teacher_dps / {teacher_pw}\n"
+                + "\n".join(student_creds)
             )
         )

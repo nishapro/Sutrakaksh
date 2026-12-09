@@ -24,12 +24,12 @@ cp .env.example .env
 docker compose up --build -d
 docker compose exec web python manage.py migrate
 docker compose exec web python manage.py seed_sutrakaksh
+docker compose exec web python manage.py createsuperuser
 ```
 
-Then open `http://localhost:8000`:
-- **Student (Seat Code):** `DPS-9A-01` / `pilot123`
-- **Teacher:** `teacher_dps` / `teach1234`
-- **CMS Admin:** `admin` / `admin1234` (`/admin/`)
+Then open `http://localhost:8000` (and `/admin/` to log in with your superuser account, create a School/Teacher, or generate student Seat Codes).
+
+*(Optional for local `DEBUG=True` dev only: pass `--with-demo-users` to `seed_sutrakaksh` to create a local pilot school and print generated one-time demo credentials; this flag is blocked when `DEBUG=False`.)*
 
 ## Local Python Virtualenv Quick Start (SQLite + Sync Queue)
 
@@ -40,6 +40,7 @@ pip install -r requirements.txt
 Q_SYNC=1 python manage.py makemigrations
 Q_SYNC=1 python manage.py migrate
 Q_SYNC=1 python manage.py seed_sutrakaksh
+Q_SYNC=1 python manage.py createsuperuser
 Q_SYNC=1 python manage.py runserver
 ```
 

@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import json
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -491,3 +494,31 @@ class SutraKakshFlowTests(TestCase):
         self.assertContains(upd_resp, "Class 9A")
         self.assertNotContains(upd_resp, "Class 9B")
         self.assertNotContains(upd_resp, "Class 10 (")
+
+    def test_seed_sutrakaksh_safe_defaults_and_demo_guard(self):
+        User = get_user_model()
+        out = StringIO()
+        # Default run seeds curriculum only without creating weak demo users
+        call_command("seed_sutrakaksh", stdout=out)
+        self.assertIn("no user accounts created", out.getvalue())
+        self.assertTrue(Course.objects.filter(grade=6).exists())
+        self.assertFalse(User.objects.filter(username="admin").exists())
+        self.assertFalse(User.objects.filter(username="teacher_dps").exists())
+
+        # --with-demo-users is blocked when DEBUG=False
+        with override_settings(DEBUG=False):
+            with self.assertRaises(CommandError):
+                call_command("seed_sutrakaksh", with_demo_users=True, stdout=StringIO())
+
+        # --with-demo-users works in DEBUG=True and generates non-hardcoded passwords
+        demo_out = StringIO()
+        with override_settings(DEBUG=True):
+            call_command("seed_sutrakaksh", with_demo_users=True, stdout=demo_out)
+        output_text = demo_out.getvalue()
+        self.assertNotIn("admin1234", output_text)
+        self.assertNotIn("teach1234", output_text)
+        self.assertNotIn("pilot123", output_text)
+        admin_u = User.objects.get(username="admin")
+        self.assertFalse(admin_u.check_password("admin1234"))
+        self.assertTrue(User.objects.filter(username="teacher_dps").exists())
+        self.assertTrue(User.objects.filter(username="DPS-9A-01").exists())

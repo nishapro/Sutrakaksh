@@ -214,6 +214,7 @@ pip install -r requirements.txt
 Q_SYNC=1 python manage.py makemigrations
 Q_SYNC=1 python manage.py migrate
 Q_SYNC=1 python manage.py seed_sutrakaksh
+Q_SYNC=1 python manage.py createsuperuser
 Q_SYNC=1 python manage.py runserver
 ```
 
@@ -222,13 +223,13 @@ Q_SYNC=1 python manage.py runserver
 cp .env.example .env
 docker compose up --build -d
 docker compose exec web python manage.py seed_sutrakaksh
+docker compose exec web python manage.py createsuperuser
 ```
 *(Production Note: Deploy **Judge0 CE** on an Ubuntu x86_64 Linux VPS rather than Docker Desktop on macOS Apple Silicon, because Judge0's `isolate` sandbox relies on Linux `cgroups`.)*
 
-### Seeded Demo Credentials
-- **Student:** `DPS-9A-01` / `pilot123` (also `DPS-9A-02`, `DPS-9A-03`)
-- **Teacher:** `teacher_dps` / `teach1234`
-- **CMS Admin (`/admin/`):** `admin` / `admin1234`
+### Seeding Behavior (`seed_sutrakaksh`)
+- By default, `python manage.py seed_sutrakaksh` loads **only** the CBSE 2026–27 & enrichment curriculum and question banks (safe for production).
+- For local development (`DEBUG=True` only), pass `--with-demo-users` to also create a pilot school, classrooms, and accounts with randomly generated one-time passwords printed to stdout (refused when `DEBUG=False`).
 
 ---
 

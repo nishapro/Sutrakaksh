@@ -76,12 +76,11 @@ Launch the stack:
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
-Create your real production admin user (do not use demo passwords in production):
+Seed the CBSE 2026–27 courses & question banks (curriculum only — creates no default passwords) and create your real production admin user:
 ```bash
-docker compose -f docker-compose.prod.yml exec web python manage.py createsuperuser
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py seed_sutrakaksh
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec web python manage.py createsuperuser
 ```
-
-*(Optionally load sample curriculum only, then change/remove demo passwords in `/admin/`.)*
 
 ---
 
