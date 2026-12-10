@@ -506,20 +506,48 @@ def seed_cbse_2026_27_curriculum() -> dict[str, Course]:
     c10_it = _upsert_course(
         slug="cbse-2026-class-10-it-402",
         board=Course.Board.CBSE,
+        academic_year="2026-27",
         subject_area=Course.SubjectArea.IT,
         classification=Classification.SCHOOL_SELECTED,
-        validation_status=ValidationStatus.PENDING_VALIDATION,
+        validation_status=ValidationStatus.VALIDATED,
         title="Information Technology (IT 402) — Class 10",
         grade=10,
         subject_code="CBSE-IT-402",
         language=Course.Language.GENERAL,
-        description="Official subject option; detailed current-year chapter mapping pending validation.",
+        description="Official Class X IT (402): Digital Documentation (Advanced), Electronic Spreadsheet (Advanced), DBMS, and Workplace Safety.",
         is_published=True,
         order=2,
     )
     courses["c10_it"] = c10_it
-    m10_it = _upsert_module(c10_it, "IT (402) Syllabus Mapping (Pending Validation)", 1, topic_group="IT 402", classification=Classification.SCHOOL_SELECTED, validation_status=ValidationStatus.PENDING_VALIDATION)
-    _upsert_unit(m10_it, "Pending Current-Year Chapter Verification", 1, stage=LessonUnit.Stage.LEARN, question_type=LessonUnit.QuestionType.CONCEPT, validation_status=ValidationStatus.PENDING_VALIDATION, marks=0, content_md="Pending validation against current-year CBSE 402 PDF.")
+    Module.objects.filter(course=c10_it, title="IT (402) Syllabus Mapping (Pending Validation)").delete()
+    for idx, (ch_title, ch_desc) in enumerate(
+        [
+            ("Digital Documentation (Advanced)", "Styles, working with images, templates, Table of Contents, and reviewing changes in LibreOffice Writer."),
+            ("Electronic Spreadsheet (Advanced)", "Scenarios, Goal Seek, Solver, macros, linking spreadsheet data, and workbook collaboration in Calc."),
+            ("Database Management System (DBMS)", "Relational data model, primary/foreign keys, tables, queries, forms, and reports in LibreOffice Base."),
+            ("Maintain Health, Safety and Secure Working Environment", "Workplace hazards, electrical safety, accident prevention, and emergency procedures."),
+        ],
+        start=1,
+    ):
+        m = _upsert_module(
+            c10_it,
+            f"Unit {idx}: {ch_title}",
+            idx,
+            topic_group="IT 402 Units",
+            classification=Classification.SCHOOL_SELECTED,
+            validation_status=ValidationStatus.VALIDATED,
+            description=ch_desc,
+        )
+        _upsert_unit(
+            m,
+            f"Notes: {ch_title}",
+            1,
+            stage=LessonUnit.Stage.LEARN,
+            question_type=LessonUnit.QuestionType.CONCEPT,
+            validation_status=ValidationStatus.VALIDATED,
+            marks=0,
+            content_md=f"## {ch_title}\n\n{ch_desc}",
+        )
 
     c10_ai = _upsert_course(
         slug="cbse-2026-class-10-ai-417",
@@ -638,9 +666,10 @@ def seed_cbse_2026_27_curriculum() -> dict[str, Course]:
     c11_ds = _upsert_course(
         slug="cbse-2026-class-11-ds-844",
         board=Course.Board.CBSE,
+        academic_year="2026-27",
         subject_area=Course.SubjectArea.DS,
         classification=Classification.SCHOOL_SELECTED,
-        validation_status=ValidationStatus.PENDING_VALIDATION,
+        validation_status=ValidationStatus.VALIDATED,
         title="Data Science (844) — Class 11",
         grade=11,
         subject_code="CBSE-DS-844",
@@ -651,8 +680,8 @@ def seed_cbse_2026_27_curriculum() -> dict[str, Course]:
     )
     courses["c11_ds"] = c11_ds
     for idx, ch in enumerate(["Ethics", "Assessing Data", "Forecasting", "Randomization", "RStudio"], start=1):
-        m = _upsert_module(c11_ds, f"Unit {idx}: {ch}", idx, topic_group="DS 844 Units", classification=Classification.SCHOOL_SELECTED, validation_status=ValidationStatus.PENDING_VALIDATION)
-        _upsert_unit(m, f"Notes: {ch}", 1, stage=LessonUnit.Stage.LEARN, question_type=LessonUnit.QuestionType.CONCEPT, validation_status=ValidationStatus.PENDING_VALIDATION, marks=0, content_md=f"## {ch}")
+        m = _upsert_module(c11_ds, f"Unit {idx}: {ch}", idx, topic_group="DS 844 Units", classification=Classification.SCHOOL_SELECTED, validation_status=ValidationStatus.VALIDATED)
+        _upsert_unit(m, f"Notes: {ch}", 1, stage=LessonUnit.Stage.LEARN, question_type=LessonUnit.QuestionType.CONCEPT, validation_status=ValidationStatus.VALIDATED, marks=0, content_md=f"## {ch}")
 
     # Class 12 Specialized Subjects
     c12_ip = _upsert_course(
@@ -696,27 +725,55 @@ def seed_cbse_2026_27_curriculum() -> dict[str, Course]:
     c12_ai = _upsert_course(
         slug="cbse-2026-class-12-ai-843",
         board=Course.Board.CBSE,
+        academic_year="2026-27",
         subject_area=Course.SubjectArea.AI,
         classification=Classification.SCHOOL_SELECTED,
-        validation_status=ValidationStatus.PENDING_VALIDATION,
+        validation_status=ValidationStatus.VALIDATED,
         title="Artificial Intelligence (843) — Class 12",
         grade=12,
         subject_code="CBSE-AI-843",
         language=Course.Language.PYTHON,
-        description="Separate Class XII AI (843) curriculum; detailed handbook subtopics pending validation.",
+        description="Official Class XII AI (843): Capstone Project, Model Lifecycle, and Storytelling Through Data.",
         is_published=True,
         order=4,
     )
     courses["c12_ai"] = c12_ai
-    m12_ai = _upsert_module(c12_ai, "Class XII AI (843) Handbook Mapping (Pending Validation)", 1, topic_group="AI 843", classification=Classification.SCHOOL_SELECTED, validation_status=ValidationStatus.PENDING_VALIDATION)
-    _upsert_unit(m12_ai, "Pending Detailed Handbook Verification", 1, stage=LessonUnit.Stage.LEARN, question_type=LessonUnit.QuestionType.CONCEPT, validation_status=ValidationStatus.PENDING_VALIDATION, marks=0, content_md="Pending validation pass against CBSE Class XII AI 843 handbook.")
+    Module.objects.filter(course=c12_ai, title="Class XII AI (843) Handbook Mapping (Pending Validation)").delete()
+    for idx, (ch_title, ch_desc) in enumerate(
+        [
+            ("Capstone Project", "Problem decomposition via Design Thinking, SDG alignment, data acquisition, and analytic approach."),
+            ("Model Lifecycle", "Training, testing, overfitting/underfitting, bias-variance tradeoff, cross-validation, RMSE, and deployment."),
+            ("Storytelling Through Data", "Data cleaning, visual exploration, and structured ethical narratives to communicate insights."),
+        ],
+        start=1,
+    ):
+        m = _upsert_module(
+            c12_ai,
+            f"Unit {idx}: {ch_title}",
+            idx,
+            topic_group="AI 843 Units",
+            classification=Classification.SCHOOL_SELECTED,
+            validation_status=ValidationStatus.VALIDATED,
+            description=ch_desc,
+        )
+        _upsert_unit(
+            m,
+            f"Notes: {ch_title}",
+            1,
+            stage=LessonUnit.Stage.LEARN,
+            question_type=LessonUnit.QuestionType.CONCEPT,
+            validation_status=ValidationStatus.VALIDATED,
+            marks=0,
+            content_md=f"## {ch_title}\n\n{ch_desc}",
+        )
 
     c12_ds = _upsert_course(
         slug="cbse-2026-class-12-ds-844",
         board=Course.Board.CBSE,
+        academic_year="2026-27",
         subject_area=Course.SubjectArea.DS,
         classification=Classification.SCHOOL_SELECTED,
-        validation_status=ValidationStatus.PENDING_VALIDATION,
+        validation_status=ValidationStatus.VALIDATED,
         title="Data Science (844) — Class 12",
         grade=12,
         subject_code="CBSE-DS-844",
@@ -727,8 +784,8 @@ def seed_cbse_2026_27_curriculum() -> dict[str, Course]:
     )
     courses["c12_ds"] = c12_ds
     for idx, ch in enumerate(["Data Governance", "EDA", "Classification", "Regression & Unsupervised Learning"], start=1):
-        m = _upsert_module(c12_ds, f"Unit {idx}: {ch}", idx, topic_group="DS 844 Units", classification=Classification.SCHOOL_SELECTED, validation_status=ValidationStatus.PENDING_VALIDATION)
-        _upsert_unit(m, f"Notes: {ch}", 1, stage=LessonUnit.Stage.LEARN, question_type=LessonUnit.QuestionType.CONCEPT, validation_status=ValidationStatus.PENDING_VALIDATION, marks=0, content_md=f"## {ch}")
+        m = _upsert_module(c12_ds, f"Unit {idx}: {ch}", idx, topic_group="DS 844 Units", classification=Classification.SCHOOL_SELECTED, validation_status=ValidationStatus.VALIDATED)
+        _upsert_unit(m, f"Notes: {ch}", 1, stage=LessonUnit.Stage.LEARN, question_type=LessonUnit.QuestionType.CONCEPT, validation_status=ValidationStatus.VALIDATED, marks=0, content_md=f"## {ch}")
 
     import_class6_ct_ai_bank(c6_ctai)
 

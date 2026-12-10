@@ -305,7 +305,8 @@ class SutraKakshFlowTests(TestCase):
     def test_cbse_2026_27_curriculum_rules_and_workbook_export(self):
         seeded = seed_cbse_2026_27_curriculum()
         self.assertEqual(seeded["c6_ctai"].classification, Classification.OFFICIALLY_PRESCRIBED)
-        self.assertEqual(seeded["c10_it"].validation_status, ValidationStatus.PENDING_VALIDATION)
+        self.assertEqual(seeded["c10_it"].validation_status, ValidationStatus.VALIDATED)
+        self.assertEqual(seeded["c12_ai"].validation_status, ValidationStatus.VALIDATED)
 
         # Verify all 200 Class 6 CT&AI CSV questions imported with metadata
         imported_c6_qs = AnalyseQuestion.objects.filter(
@@ -381,6 +382,7 @@ class SutraKakshFlowTests(TestCase):
         subj_resp = anon.get(reverse("explore_courses"), {"subject_area": Course.SubjectArea.CS})
         self.assertEqual(subj_resp.status_code, 200)
         self.assertContains(subj_resp, "Py 9")
+        self.assertNotContains(subj_resp, "Pending Validation")
 
         preview_resp = anon.get(reverse("explore_unit_preview", args=[self.course.slug, self.unit.id]))
         self.assertEqual(preview_resp.status_code, 200)

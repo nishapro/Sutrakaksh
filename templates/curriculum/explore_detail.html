@@ -17,18 +17,10 @@
           {% else %}bg-violet-100 text-violet-800{% endif %}">
           {{ course.get_classification_display }}
         </span>
-        {% if course.validation_status == 'PENDING_VALIDATION' %}
-          <span class="text-xs font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Pending Validation</span>
-        {% endif %}
       </div>
       <h1 class="text-2xl font-bold text-slate-900 mt-2">{{ course.title }}</h1>
       {% if course.description %}
         <p class="text-sm text-slate-600 mt-1">{{ course.description }}</p>
-      {% endif %}
-      {% if course.validation_status == 'PENDING_VALIDATION' %}
-        <div class="mt-3 bg-rose-50 border border-rose-200 text-rose-900 text-xs px-3 py-2 rounded-lg">
-          <strong>Curriculum Status Note:</strong> Core CBSE 2026–27 structure is mapped; detailed subtopics for this course are marked <em>Pending Validation</em> against updated handbook circulars.
-        </div>
       {% endif %}
     </div>
 

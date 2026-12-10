@@ -69,9 +69,6 @@
               {% else %}bg-violet-100 text-violet-800{% endif %}">
               {{ card.course.get_classification_display }}
             </span>
-            {% if card.course.validation_status == 'PENDING_VALIDATION' %}
-              <span class="text-xs font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Pending Validation</span>
-            {% endif %}
             <span class="text-xs uppercase font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">{{ card.course.language }}</span>
           </div>
           <h2 class="text-xl font-bold text-slate-900 mt-2">{{ card.course.title }}</h2>

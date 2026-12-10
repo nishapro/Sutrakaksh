@@ -12,40 +12,50 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
   <header class="bg-indigo-950 text-white shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="{% url 'home' %}" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <a href="{% url 'home' %}" class="flex items-center gap-2 font-bold text-lg tracking-tight shrink-0 whitespace-nowrap">
         <span class="bg-amber-400 text-indigo-950 px-2 py-0.5 rounded text-sm font-extrabold">SK</span>
         <span>SutraKaksh</span>
-        <span class="text-xs font-normal text-indigo-200 hidden sm:inline">Classes 6–12 Coding &amp; AI Lab</span>
+        <span class="text-xs font-normal text-indigo-200 hidden xl:inline">Classes 6–12 Coding &amp; AI Lab</span>
       </a>
-      <nav class="flex flex-wrap items-center gap-4 text-sm">
-        {% if not user.is_authenticated or not user.is_student %}
-          <a href="{% url 'home' %}" class="hover:text-amber-300 hidden md:inline">Home</a>
-          <a href="{% url 'schools_page' %}" class="hover:text-amber-300">For Schools</a>
-          <a href="{% url 'explore_courses' %}" class="hover:text-amber-300">CBSE Curriculum</a>
-          <a href="{% url 'home' %}#features" class="hover:text-amber-300 hidden lg:inline">Features</a>
-          <a href="{% url 'schools_page' %}#book-demo" class="hover:text-amber-300 hidden md:inline">Contact / Demo</a>
-        {% endif %}
-        {% if user.is_authenticated %}
-          {% if user.is_teacher or user.is_school_admin %}
-            <a href="{% url 'teacher:dashboard' %}" class="hover:text-amber-300">Teacher Dashboard</a>
-            <a href="{% url 'teacher:question_list' %}" class="hover:text-amber-300">Question Bank</a>
-          {% endif %}
-          <a href="{% url 'curriculum:course_list' %}" class="hover:text-amber-300">{% if user.is_student %}My Courses{% else %}Courses{% endif %}</a>
-          <a href="{% url 'curriculum:student_dashboard' %}" class="hover:text-amber-300">My Dashboard</a>
+      <nav class="flex flex-wrap items-center justify-end gap-4 sm:gap-5 text-sm">
+        {% if not user.is_authenticated %}
+          <a href="{% url 'home' %}" class="hover:text-amber-300 hidden md:inline whitespace-nowrap">Home</a>
+          <a href="{% url 'schools_page' %}" class="hover:text-amber-300 whitespace-nowrap">For Schools</a>
+          <a href="{% url 'explore_courses' %}" class="hover:text-amber-300 whitespace-nowrap">CBSE Curriculum</a>
+          <a href="{% url 'home' %}#features" class="hover:text-amber-300 hidden lg:inline whitespace-nowrap">Features</a>
+          <a href="{% url 'schools_page' %}#book-demo" class="hover:text-amber-300 hidden md:inline whitespace-nowrap">Contact / Demo</a>
+          <div class="flex items-center gap-3 border-l border-indigo-800 pl-3 whitespace-nowrap">
+            <a href="{% url 'accounts:login' %}" class="hover:text-amber-300">Sign In</a>
+            <a href="{% url 'accounts:register' %}" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-semibold px-3 py-1.5 rounded-lg text-xs">
+              Student Register
+            </a>
+          </div>
+        {% elif user.is_teacher or user.is_school_admin or user.is_superadmin %}
+          <a href="{% url 'teacher:dashboard' %}" class="hover:text-amber-300 whitespace-nowrap">Teacher Dashboard</a>
+          <a href="{% url 'teacher:question_list' %}" class="hover:text-amber-300 whitespace-nowrap">Question Bank</a>
+          <a href="{% url 'explore_courses' %}" class="hover:text-amber-300 hidden sm:inline whitespace-nowrap">CBSE Curriculum</a>
+          <a href="{% url 'curriculum:course_list' %}" class="hover:text-amber-300 hidden md:inline whitespace-nowrap">Courses</a>
           {% if user.is_superadmin %}
-            <a href="{% url 'admin:index' %}" class="hover:text-amber-300">CMS Admin</a>
+            <a href="{% url 'admin:index' %}" class="hover:text-amber-300 whitespace-nowrap">CMS Admin</a>
           {% endif %}
-          <span class="text-indigo-200 border-l border-indigo-800 pl-3">{{ user.username }}</span>
-          <form method="post" action="{% url 'accounts:logout' %}" class="inline">
-            {% csrf_token %}
-            <button type="submit" class="bg-indigo-800 hover:bg-indigo-700 px-2.5 py-1 rounded text-xs">Logout</button>
-          </form>
+          <div class="flex items-center gap-3 border-l border-indigo-800 pl-3 whitespace-nowrap">
+            <span class="text-indigo-200 text-xs font-medium">{{ user.username }}</span>
+            <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="bg-indigo-800 hover:bg-indigo-700 px-2.5 py-1 rounded text-xs">Logout</button>
+            </form>
+          </div>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="hover:text-amber-300">Sign In</a>
-          <a href="{% url 'accounts:register' %}" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-semibold px-3 py-1 rounded text-xs">
-            Student Register
-          </a>
+          <a href="{% url 'curriculum:course_list' %}" class="hover:text-amber-300 whitespace-nowrap">My Courses</a>
+          <a href="{% url 'curriculum:student_dashboard' %}" class="hover:text-amber-300 whitespace-nowrap">My Dashboard</a>
+          <div class="flex items-center gap-3 border-l border-indigo-800 pl-3 whitespace-nowrap">
+            <span class="text-indigo-200 text-xs font-medium">{{ user.username }}</span>
+            <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="bg-indigo-800 hover:bg-indigo-700 px-2.5 py-1 rounded text-xs">Logout</button>
+            </form>
+          </div>
         {% endif %}
       </nav>
     </div>

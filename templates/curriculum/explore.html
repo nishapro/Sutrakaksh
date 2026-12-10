@@ -77,7 +77,6 @@
   <span class="bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-0.5 rounded">Officially Prescribed (CBSE 2026–27)</span>
   <span class="bg-amber-100 text-amber-800 font-semibold px-2.5 py-0.5 rounded">School-Selected</span>
   <span class="bg-violet-100 text-violet-800 font-semibold px-2.5 py-0.5 rounded">Platform Enrichment (Optional)</span>
-  <span class="bg-rose-100 text-rose-800 font-semibold px-2.5 py-0.5 rounded">Subtopics Pending Verification</span>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -95,9 +94,6 @@
             {% else %}bg-violet-100 text-violet-800{% endif %}">
             {{ item.course.get_classification_display }}
           </span>
-          {% if item.course.validation_status == 'PENDING_VALIDATION' %}
-            <span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Pending Validation</span>
-          {% endif %}
           {% if item.has_coding_labs %}
             <span class="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded">Practical Lab</span>
           {% endif %}
@@ -108,7 +104,13 @@
         {% endif %}
       </div>
       <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="text-slate-500">{{ item.modules_count }} chapters · {{ item.questions_count }} Qs</span>
+        <span class="text-slate-500">
+          {% if item.questions_count %}
+            {{ item.modules_count }} chapters · {{ item.questions_count }} Qs
+          {% else %}
+            {{ item.modules_count }} chapters · {{ item.units_count }} concept units
+          {% endif %}
+        </span>
         <div class="flex items-center gap-3">
           {% if item.first_unit %}
             <a href="{% url 'explore_unit_preview' item.course.slug item.first_unit.id %}" class="text-emerald-700 font-semibold hover:underline">
