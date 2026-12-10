@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Sample Preview · {{ unit.title }} · SutraKaksh{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <a href="{% url 'explore_course_detail' course.slug %}" class="text-xs text-slate-500 hover:text-indigo-700">
+        ← Back to {{ course.title }}
+      </a>
+      <div class="flex flex-wrap items-center gap-2 mt-2">
+        <span class="text-xs font-semibold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">{{ course.board }} · Class {{ course.grade }}</span>
+        <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Public Sample Preview</span>
+        <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">{{ unit.get_question_type_display }}</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 mt-2">{{ unit.title }}</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'accounts:login' %}" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
+        Sign In to Attempt
+      </a>
+      <a href="{% url 'accounts:register' %}" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 text-xs font-bold px-4 py-2.5 rounded-lg">
+        Register with School Code
+      </a>
+    </div>
+  </div>
+
+  {% if content_html %}
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm prose prose-sm max-w-none">
+      {{ content_html|safe }}
+    </section>
+  {% endif %}
+
+  {% if problem %}
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">Coding Lab Problem Preview</h2>
+        <span class="text-xs font-semibold text-indigo-700">{{ course.get_language_display }}</span>
+      </div>
+      <div class="prose prose-sm max-w-none text-slate-700">{{ statement_html|safe }}</div>
+      {% if problem.input_format_md or problem.output_format_md %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <div>
+            <div class="font-bold uppercase text-slate-500">Input Format</div>
+            <p class="mt-1 text-slate-700">{{ problem.input_format_md|default:"Standard input" }}</p>
+          </div>
+          <div>
+            <div class="font-bold uppercase text-slate-500">Output Format</div>
+            <p class="mt-1 text-slate-700">{{ problem.output_format_md|default:"Standard output" }}</p>
+          </div>
+        </div>
+      {% endif %}
+      {% if sample_cases %}
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase text-slate-500">Sample Test Case(s)</div>
+          {% for tc in sample_cases %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-slate-950 text-slate-100 p-3 rounded-lg">
+              <div><span class="text-slate-400">Input:</span><pre class="mt-1 whitespace-pre-wrap">{{ tc.input_data }}</pre></div>
+              <div><span class="text-slate-400">Expected Output:</span><pre class="mt-1 whitespace-pre-wrap text-emerald-300">{{ tc.expected_output }}</pre></div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if problem.starter_code %}
+        <div>
+          <div class="text-xs font-bold uppercase text-slate-500 mb-1">Starter Template</div>
+          <pre class="bg-slate-900 text-amber-200 text-xs font-mono p-4 rounded-lg overflow-x-auto">{{ problem.starter_code }}</pre>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if analyse_items %}
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">Sample Practice Questions (Preview)</h2>
+      {% for item in analyse_items %}
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Question {{ forloop.counter }} · {{ item.difficulty }}</span>
+            <span>{{ item.marks }} mark(s)</span>
+          </div>
+          <div class="prose prose-sm max-w-none text-slate-800">{{ item.prompt_html|safe }}</div>
+          {% if item.options %}
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+              {% for opt in item.options %}
+                <li class="border border-slate-200 rounded-lg px-3 py-2 bg-slate-50">{{ opt }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <div class="bg-indigo-950 text-white rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="font-bold text-base">Want to run code, check answers &amp; track chapter progress?</div>
+      <p class="text-xs text-indigo-200 mt-1">Sign in with your school seat code or register under your school code to unlock full grading.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'accounts:register' %}" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold text-xs px-4 py-2.5 rounded-lg">
+        Student Register
+      </a>
+      <a href="{% url 'schools_page' %}#book-demo" class="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-4 py-2.5 rounded-lg">
+        For Schools →
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

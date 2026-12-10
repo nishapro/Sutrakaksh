@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}SutraKaksh · Coding & AI Lab{% endblock %}</title>
+  <title>{% block title %}SutraKaksh · Coding &amp; AI Lab for CBSE Schools (Classes 6–12){% endblock %}</title>
+  {% block meta_description %}<meta name="description" content="CBSE 2026–27 aligned Coding, Computer Science, AI, SQL & Practical Assessment Platform for Indian Schools (Classes 6–12)." />{% endblock %}
+  {% block canonical %}{% endblock %}
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/htmx.org@2.0.3"></script>
   {% block head_extra %}{% endblock %}
@@ -16,16 +18,20 @@
         <span>SutraKaksh</span>
         <span class="text-xs font-normal text-indigo-200 hidden sm:inline">Classes 6–12 Coding &amp; AI Lab</span>
       </a>
-      <nav class="flex items-center gap-4 text-sm">
+      <nav class="flex flex-wrap items-center gap-4 text-sm">
         {% if not user.is_authenticated or not user.is_student %}
-          <a href="{% url 'explore_courses' %}" class="hover:text-amber-300">Explore Syllabus</a>
+          <a href="{% url 'home' %}" class="hover:text-amber-300 hidden md:inline">Home</a>
+          <a href="{% url 'schools_page' %}" class="hover:text-amber-300">For Schools</a>
+          <a href="{% url 'explore_courses' %}" class="hover:text-amber-300">CBSE Curriculum</a>
+          <a href="{% url 'home' %}#features" class="hover:text-amber-300 hidden lg:inline">Features</a>
+          <a href="{% url 'schools_page' %}#book-demo" class="hover:text-amber-300 hidden md:inline">Contact / Demo</a>
         {% endif %}
         {% if user.is_authenticated %}
           {% if user.is_teacher or user.is_school_admin %}
             <a href="{% url 'teacher:dashboard' %}" class="hover:text-amber-300">Teacher Dashboard</a>
             <a href="{% url 'teacher:question_list' %}" class="hover:text-amber-300">Question Bank</a>
           {% endif %}
-          <a href="{% url 'curriculum:course_list' %}" class="hover:text-amber-300">Courses</a>
+          <a href="{% url 'curriculum:course_list' %}" class="hover:text-amber-300">{% if user.is_student %}My Courses{% else %}Courses{% endif %}</a>
           <a href="{% url 'curriculum:student_dashboard' %}" class="hover:text-amber-300">My Dashboard</a>
           {% if user.is_superadmin %}
             <a href="{% url 'admin:index' %}" class="hover:text-amber-300">CMS Admin</a>
@@ -63,7 +69,7 @@
         </p>
         <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold">
           <span class="bg-indigo-900/70 border border-indigo-700/60 text-indigo-200 px-2.5 py-1 rounded-full">CBSE 2026–27 Aligned</span>
-          <span class="bg-emerald-900/50 border border-emerald-700/60 text-emerald-200 px-2.5 py-1 rounded-full">DPDP-Safe Lab Access</span>
+          <span class="bg-emerald-900/50 border border-emerald-700/60 text-emerald-200 px-2.5 py-1 rounded-full">Seat-Code &amp; Role Access</span>
           <span class="bg-amber-900/50 border border-amber-700/60 text-amber-200 px-2.5 py-1 rounded-full">Auto-Graded Labs</span>
         </div>
       </div>
@@ -91,7 +97,10 @@
           <li><a href="{% url 'accounts:login' %}" class="hover:text-white transition">Sign In</a></li>
           <li><a href="{% url 'accounts:register' %}" class="hover:text-white transition">Student Register</a></li>
           {% endif %}
+          <li><a href="{% url 'schools_page' %}" class="hover:text-white transition">For Schools</a></li>
           <li><a href="{% url 'explore_courses' %}" class="hover:text-white transition">Browse Syllabus</a></li>
+          <li><a href="{% url 'privacy_page' %}" class="hover:text-white transition">Privacy Policy</a></li>
+          <li><a href="{% url 'terms_page' %}" class="hover:text-white transition">Terms of Service</a></li>
         </ul>
       </div>
 

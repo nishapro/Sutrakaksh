@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}For CBSE Schools · Coding, AI &amp; Practical Assessment Platform · SutraKaksh{% endblock %}
+{% block meta_description %}<meta name="description" content="Turn your existing school computer lab into a CBSE 2026–27 aligned Coding, AI & Practical Assessment Lab for Classes 6–12 with automatic evaluation and Excel marksheets." />{% endblock %}
+{% block canonical %}<link rel="canonical" href="https://sutrakaksh.com/schools/" />{% endblock %}
+
+{% block content %}
+<div class="space-y-12 py-4">
+  <!-- Hero -->
+  <section class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-2xl p-8 sm:p-12 shadow-lg">
+    <div class="max-w-3xl">
+      <span class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-semibold px-3 py-1 rounded-full">
+        For Principals, Computer Lab Coordinators &amp; CBSE Teachers
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-4 leading-tight">
+        Turn Existing School PCs Into an Automated Coding &amp; AI Lab
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-indigo-100 leading-relaxed">
+        No new hardware, no manual IDE setup across 40 lab computers, and no manual practical paper checking.
+        Launch CBSE 2026–27 Computer Science, IT, AI, IP, Data Science, and CT&amp;AI labs for Classes 6–12 in one day.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">Zero Hardware Upgrade</span>
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">Automatic Test-Case Grading</span>
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">Multi-Section Teacher Dashboard</span>
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">50+ Seats Per Class</span>
+      </div>
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="#book-demo" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-xl text-sm">
+          Book a Free School Demo →
+        </a>
+        <a href="{% url 'explore_courses' %}" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold px-6 py-3 rounded-xl text-sm">
+          Explore {{ course_count }} CBSE Courses
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Why Schools Need SutraKaksh + How It Works -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <span class="text-xs font-bold uppercase text-rose-700">The School Computer Lab Challenge</span>
+      <h2 class="text-xl font-bold text-slate-900 mt-1">Why Schools Need SutraKaksh</h2>
+      <ul class="mt-4 space-y-2.5 text-sm text-slate-600">
+        <li>• Students spend half of a 40-minute lab period installing Python, GCC, or SQL instead of writing code.</li>
+        <li>• Teachers lose weekends checking practical programs, SQL queries, and MCQs manually across multiple sections.</li>
+        <li>• Board-exam students often mix up officially prescribed CBSE topics with extra coding enrichment.</li>
+      </ul>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <span class="text-xs font-bold uppercase text-emerald-700">Works on Existing School Computers</span>
+      <h2 class="text-xl font-bold text-slate-900 mt-1">How It Works in Your Lab</h2>
+      <ul class="mt-4 space-y-2.5 text-sm text-slate-600">
+        <li>• Runs in any modern browser on Windows, Linux, Mac, or Chromebook lab PCs with zero local software installation.</li>
+        <li>• In-browser <strong>Run Code</strong> handles quick Python testing; <strong>Submit Code</strong> grades against sample + hidden test cases.</li>
+        <li>• Every chapter is explicitly labeled <strong>Officially Prescribed</strong>, <strong>School-Selected</strong>, or <strong>Platform Enrichment</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. Supported Classes & CBSE 2026-27 Subject Pathways -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+    <h2 class="text-2xl font-bold text-slate-900">Supported Classes (6–12) &amp; CBSE 2026–27 Subjects</h2>
+    <p class="text-sm text-slate-600 mt-1">Separate question banks and practical tracks mapped cleanly per grade and subject code.</p>
+    <div class="mt-5 overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Stage</th>
+            <th class="px-4 py-3">Subjects &amp; CBSE Codes</th>
+            <th class="px-4 py-3">Formats &amp; Practical Labs</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr>
+            <td class="px-4 py-3 font-bold text-slate-900">Classes 6–8 (Foundation)</td>
+            <td class="px-4 py-3 text-slate-700">Computational Thinking &amp; AI (CT&amp;AI), Kaushal Bodh, HTML5/CSS3/C Enrichment</td>
+            <td class="px-4 py-3 text-slate-600">Concept Notes, MCQs, Flow-Diagrams, Brainstorming, Guided Coding</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-slate-900">Classes 9–10 (Secondary)</td>
+            <td class="px-4 py-3 text-slate-700">Compulsory CT&amp;AI, IT (402), AI (417), Data Science (419)</td>
+            <td class="px-4 py-3 text-slate-600">Python Practical Labs, Case Studies, Debugging, Timed Tests</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-bold text-slate-900">Classes 11–12 (Senior Secondary)</td>
+            <td class="px-4 py-3 text-slate-700">Computer Science (083), IP (065), IT (802), AI (843), Data Science (844)</td>
+            <td class="px-4 py-3 text-slate-600">Python, SQL, C/C++, MongoDB Auto-Grading, Hidden Test Cases</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. Teacher Dashboard, Practical Exam & Reporting -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+      <div class="text-xs font-bold uppercase text-indigo-700">Teacher Dashboard</div>
+      <h3 class="text-lg font-bold text-slate-900 mt-1">Manage Classes &amp; Sections</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Create optional sections per grade, filter by Class/Section or student name, add custom coding questions, and attach teacher-only explanation videos.
+      </p>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+      <div class="text-xs font-bold uppercase text-amber-700">Practical Examinations</div>
+      <h3 class="text-lg font-bold text-slate-900 mt-1">Timed Exams &amp; Tab Tracking</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Launch timed practical tests with countdown timers, optional copy-paste lock, tab-switch count logs, and automatic test-case scoring.
+      </p>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+      <div class="text-xs font-bold uppercase text-emerald-700">School-Level Reports</div>
+      <h3 class="text-lg font-bold text-slate-900 mt-1">One-Click Excel Marksheets</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Spot weak chapters immediately via completion matrices and download ready-to-submit <code>.xlsx</code> marksheets per exam or class.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. School Onboarding & Pilot Programme -->
+  <section class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-md">
+    <h2 class="text-2xl font-bold">School Onboarding &amp; Pilot Programme</h2>
+    <p class="text-sm text-indigo-200 mt-1">Get your school live in under 30 minutes with our guided onboarding.</p>
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+      <div class="bg-white/5 border border-white/10 rounded-xl p-5">
+        <div class="text-amber-300 font-bold">Step 1 · School Setup</div>
+        <p class="text-indigo-100 mt-2">We activate your isolated school tenant, unique School Code, and Teacher credentials with 50+ seats per class default.</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-5">
+        <div class="text-amber-300 font-bold">Step 2 · Student Access</div>
+        <p class="text-indigo-100 mt-2">Choose zero-PII <strong>Seat Codes (CSV)</strong> for computer labs or enable real student self-registration with your School Code.</p>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-5">
+        <div class="text-amber-300 font-bold">Step 3 · Pilot &amp; Rollout</div>
+        <p class="text-indigo-100 mt-2">Start with a pilot batch in one or more classes, evaluate teacher workflow &amp; practical exams, then expand across Grades 6–12.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Book a Demo -->
+  <section id="book-demo" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Book a Live Walkthrough</span>
+      <h2 class="text-2xl font-bold text-slate-900 mt-1">Schedule a 20-Minute Demo for Your School</h2>
+      <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+        Reach us directly to activate a school pilot code, inspect the Teacher Dashboard, or walk through the {{ question_count }}+ CBSE Class 6–12 question bank.
+      </p>
+      <div class="mt-2 text-xs text-slate-500">Email: <a href="mailto:support@sutrakaksh.com" class="text-indigo-700 font-semibold hover:underline">support@sutrakaksh.com</a></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 shrink-0">
+      <a href="tel:+916200734054" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold px-5 py-3 rounded-xl text-sm">
+        Call +91 62007 34054
+      </a>
+      <a href="https://wa.me/916200734054" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl text-sm">
+        WhatsApp Demo →
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}

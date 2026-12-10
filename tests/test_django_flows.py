@@ -339,10 +339,56 @@ class SutraKakshFlowTests(TestCase):
         self.assertContains(resp, "SutraKaksh")
         self.assertContains(resp, reverse("accounts:register"))
         self.assertContains(resp, reverse("explore_courses"))
+        self.assertContains(resp, reverse("schools_page"))
+        self.assertContains(resp, "CBSE 2026–27 Aligned")
+        self.assertNotContains(resp, "2027–28")
+        self.assertNotContains(resp, "2027-28")
         self.assertContains(resp, "Built for Indian Schools (Classes 6–12)")
-        self.assertContains(resp, "Trusted by Young Coders")
+        self.assertContains(resp, "Transform Your School's Computer Lab")
         self.assertContains(resp, "tel:+916200734054")
         self.assertContains(resp, "+91 62007 34054")
+
+    def test_schools_legal_seo_and_unit_preview(self):
+        self.problem.editorial_code = "SECRET_EDITORIAL_SOLUTION"
+        self.problem.solution_video_url = "https://secret.example.com/teacher-only.mp4"
+        self.problem.save()
+
+        anon = Client()
+
+        schools_resp = anon.get(reverse("schools_page"))
+        self.assertEqual(schools_resp.status_code, 200)
+        self.assertContains(schools_resp, "Book a Free School Demo")
+        self.assertContains(schools_resp, "+91 62007 34054")
+
+        self.assertEqual(anon.get(reverse("privacy_page")).status_code, 200)
+        self.assertEqual(anon.get(reverse("terms_page")).status_code, 200)
+
+        robots_resp = anon.get(reverse("robots_txt"))
+        self.assertEqual(robots_resp.status_code, 200)
+        self.assertContains(robots_resp, "Sitemap:")
+
+        sitemap_resp = anon.get(reverse("sitemap_xml"))
+        self.assertEqual(sitemap_resp.status_code, 200)
+        self.assertContains(sitemap_resp, "/schools/")
+        self.assertContains(sitemap_resp, "/cbse-class-9/")
+        self.assertContains(sitemap_resp, reverse("explore_course_detail", args=[self.course.slug]))
+
+        cls9_resp = anon.get(reverse("cbse_class_9"))
+        self.assertEqual(cls9_resp.status_code, 200)
+        self.assertContains(cls9_resp, "CBSE Class 9 Syllabus")
+        self.assertContains(cls9_resp, "Py 9")
+
+        subj_resp = anon.get(reverse("explore_courses"), {"subject_area": Course.SubjectArea.CS})
+        self.assertEqual(subj_resp.status_code, 200)
+        self.assertContains(subj_resp, "Py 9")
+
+        preview_resp = anon.get(reverse("explore_unit_preview", args=[self.course.slug, self.unit.id]))
+        self.assertEqual(preview_resp.status_code, 200)
+        self.assertContains(preview_resp, "Print 2*n")
+        self.assertContains(preview_resp, "Expected Output:")
+        self.assertNotContains(preview_resp, "SECRET_EDITORIAL_SOLUTION")
+        self.assertNotContains(preview_resp, "teacher-only.mp4")
+        self.assertNotContains(preview_resp, "198")
 
     def test_public_explore_courses_without_login(self):
         self.problem.editorial_code = "SECRET_EDITORIAL_SOLUTION"

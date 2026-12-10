@@ -1,12 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Explore CBSE 2026–27 Courses (Classes 6–12) · SutraKaksh{% endblock %}
+{% block title %}{{ seo_title }}{% endblock %}
+{% block meta_description %}<meta name="description" content="{{ seo_description }}" />{% endblock %}
+{% block canonical %}<link rel="canonical" href="https://sutrakaksh.com{{ canonical_path }}" />{% endblock %}
 
 {% block content %}
 <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
   <div>
-    <h1 class="text-2xl font-bold text-slate-900">CBSE 2026–27 Syllabus &amp; Course Catalog (Classes 6–12)</h1>
+    <h1 class="text-2xl font-bold text-slate-900">
+      {% if grade_override %}
+        CBSE Class {{ grade_override }} Syllabus &amp; Coding Labs (2026–27)
+      {% else %}
+        CBSE 2026–27 Syllabus &amp; Course Catalog (Classes 6–12)
+      {% endif %}
+    </h1>
     <p class="text-sm text-slate-500 mt-1">
-      Browse all published courses and chapters without logging in. Sign in or register to attempt quizzes &amp; submit code.
+      Browse official CBSE, school-selected, and enrichment courses without logging in. Register to submit answers and save progress.
     </p>
   </div>
   {% if not user.is_authenticated %}
@@ -17,14 +25,36 @@
   {% endif %}
 </div>
 
-<!-- Filters -->
-<form method="get" class="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
+<!-- Prominent Class 6-12 Quick Pills -->
+<div class="flex flex-wrap items-center gap-2 mb-4">
+  <a href="{% url 'explore_courses' %}"
+     class="px-3 py-1.5 rounded-full text-xs font-bold border transition
+     {% if not grade_filter %}bg-indigo-900 text-white border-indigo-900{% else %}bg-white text-slate-700 border-slate-300 hover:border-indigo-400{% endif %}">
+    All Classes (6–12)
+  </a>
+  {% for g in grades %}
+    <a href="/cbse-class-{{ g }}/"
+       class="px-3 py-1.5 rounded-full text-xs font-bold border transition
+       {% if grade_filter == g|stringformat:'s' %}bg-indigo-900 text-white border-indigo-900{% else %}bg-white text-slate-700 border-slate-300 hover:border-indigo-400{% endif %}">
+      Class {{ g }}
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Search & Filters -->
+<form method="get" action="{% url 'explore_courses' %}" class="bg-white border border-slate-200 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
   <input type="text" name="q" value="{{ q }}" placeholder="Search course, subject code (083, 402), or chapter..."
          class="flex-1 min-w-[220px] border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
   <select name="grade" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
     <option value="">All Classes (6–12)</option>
     {% for g in grades %}
       <option value="{{ g }}" {% if grade_filter == g|stringformat:"s" %}selected{% endif %}>Class {{ g }}</option>
+    {% endfor %}
+  </select>
+  <select name="subject_area" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+    <option value="">All Subjects (CS, IT, AI, IP, DS)</option>
+    {% for val, label in subject_areas %}
+      <option value="{{ val }}" {% if subject_filter == val %}selected{% endif %}>{{ label }}</option>
     {% endfor %}
   </select>
   <select name="classification" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
@@ -36,15 +66,23 @@
   <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
     Search / Filter
   </button>
-  {% if q or grade_filter or class_filter %}
+  {% if q or grade_filter or class_filter or subject_filter %}
     <a href="{% url 'explore_courses' %}" class="text-xs text-slate-500 hover:underline">Reset</a>
   {% endif %}
 </form>
 
+<!-- Color Legend -->
+<div class="mb-5 flex flex-wrap items-center gap-2 text-xs">
+  <span class="font-semibold text-slate-600">Legend:</span>
+  <span class="bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-0.5 rounded">Officially Prescribed (CBSE 2026–27)</span>
+  <span class="bg-amber-100 text-amber-800 font-semibold px-2.5 py-0.5 rounded">School-Selected</span>
+  <span class="bg-violet-100 text-violet-800 font-semibold px-2.5 py-0.5 rounded">Platform Enrichment (Optional)</span>
+  <span class="bg-rose-100 text-rose-800 font-semibold px-2.5 py-0.5 rounded">Subtopics Pending Verification</span>
+</div>
+
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
   {% for item in courses_data %}
-    <a href="{% url 'explore_course_detail' item.course.slug %}"
-       class="bg-white border border-slate-200 hover:border-indigo-400 rounded-xl p-5 shadow-sm transition flex flex-col justify-between gap-4">
+    <div class="bg-white border border-slate-200 hover:border-indigo-400 rounded-xl p-5 shadow-sm transition flex flex-col justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-semibold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">{{ item.course.board }} · Class {{ item.course.grade }}</span>
@@ -60,17 +98,29 @@
           {% if item.course.validation_status == 'PENDING_VALIDATION' %}
             <span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Pending Validation</span>
           {% endif %}
+          {% if item.has_coding_labs %}
+            <span class="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded">Practical Lab</span>
+          {% endif %}
         </div>
         <h2 class="text-lg font-bold text-slate-900 mt-3">{{ item.course.title }}</h2>
         {% if item.course.description %}
           <p class="text-xs text-slate-600 mt-1.5 line-clamp-3">{{ item.course.description }}</p>
         {% endif %}
       </div>
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-        <span>{{ item.modules_count }} chapters · {{ item.units_count }} units</span>
-        <span class="text-indigo-700 font-semibold">View Syllabus →</span>
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-slate-500">{{ item.modules_count }} chapters · {{ item.questions_count }} Qs</span>
+        <div class="flex items-center gap-3">
+          {% if item.first_unit %}
+            <a href="{% url 'explore_unit_preview' item.course.slug item.first_unit.id %}" class="text-emerald-700 font-semibold hover:underline">
+              Sample Preview
+            </a>
+          {% endif %}
+          <a href="{% url 'explore_course_detail' item.course.slug %}" class="text-indigo-700 font-semibold hover:underline">
+            View Syllabus →
+          </a>
+        </div>
       </div>
-    </a>
+    </div>
   {% empty %}
     <div class="col-span-full bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 text-sm">
       No published courses match this filter.

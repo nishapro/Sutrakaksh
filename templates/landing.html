@@ -1,45 +1,56 @@
 {% extends "base.html" %}
-{% block title %}SutraKaksh · Automated Coding & AI Lab for CBSE Schools (Classes 6–12){% endblock %}
+{% block title %}SutraKaksh · CBSE 2026–27 Coding, AI &amp; Practical Lab for Schools (Classes 6–12){% endblock %}
+{% block canonical %}<link rel="canonical" href="https://sutrakaksh.com/" />{% endblock %}
 
 {% block content %}
 <div class="space-y-12 py-4">
-  <!-- Hero -->
-  <section
-    class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-2xl p-8 sm:p-12 shadow-lg">
-    <div class="max-w-3xl">
-      <div
-        class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-semibold px-3 py-1 rounded-full">
-        CBSE 2027–28 Aligned · Zero Hardware Needed
+  <!-- Hero (School Principal & Educator Value First) -->
+  <section class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-2xl p-8 sm:p-12 shadow-lg">
+    <div class="max-w-4xl">
+      <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-semibold px-3 py-1 rounded-full">
+        CBSE 2026–27 Aligned · Classes 6–12
       </div>
       <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-4 leading-tight">
-        India's Automated Coding &amp; AI Lab for Classes 6–12
+        Transform Your School's Computer Lab Into a Smart Coding &amp; AI Lab
       </h1>
-      <p class="mt-4 text-base sm:text-lg text-indigo-100 leading-relaxed">
-        <strong>Learn → Analyse → Design → Auto-Evaluate.</strong> Turn existing school computer-lab PCs into a
-        structured practical lab covering CT&amp;AI, Python, SQL, Java, C/C++, and Web—with instant test-case grading
-        and one-click Excel marksheets.
+      <p class="mt-4 text-base sm:text-lg text-indigo-100 leading-relaxed max-w-3xl">
+        Give students hands-on experience with Python, SQL, AI, Computer Science and Web Development. Conduct practical
+        exams, automatically evaluate code and generate student performance reports — all through your existing school
+        computers.
       </p>
+
+      <div class="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-indigo-100">
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">No Hardware Upgrade</span>
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">Automatic Evaluation</span>
+        <span class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">Teacher Dashboard</span>
+      </div>
 
       <div class="mt-7 flex flex-wrap items-center gap-3">
         {% if user.is_authenticated %}
-        <a href="{% url 'accounts:post_login' %}"
-          class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-xl text-sm">
-          Open My Dashboard →
-        </a>
+          <a href="{% url 'accounts:post_login' %}"
+             class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-xl text-sm">
+            Open My Dashboard →
+          </a>
         {% else %}
-        <a href="{% url 'accounts:login' %}"
-          class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-xl text-sm">
-          Sign In (Student / Teacher)
-        </a>
-        <a href="{% url 'accounts:register' %}"
-          class="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold px-6 py-3 rounded-xl text-sm">
-          Register with School Code
-        </a>
+          <a href="{% url 'schools_page' %}#book-demo"
+             class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-xl text-sm">
+            Book a Free School Demo →
+          </a>
         {% endif %}
         <a href="{% url 'explore_courses' %}"
-          class="bg-white/10 hover:bg-white/20 border border-white/25 text-amber-200 font-semibold px-6 py-3 rounded-xl text-sm">
-          Browse All {{ course_count }} Courses →
+           class="bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold px-6 py-3 rounded-xl text-sm">
+          Explore CBSE Courses
         </a>
+        {% if not user.is_authenticated %}
+          <a href="{% url 'accounts:login' %}"
+             class="text-indigo-200 hover:text-white font-semibold px-3 py-3 text-sm">
+            Sign In
+          </a>
+          <a href="{% url 'accounts:register' %}"
+             class="text-amber-300 hover:text-amber-200 font-semibold px-3 py-3 text-sm">
+            Register with School Code
+          </a>
+        {% endif %}
       </div>
 
       <div class="mt-8 pt-6 border-t border-white/15 grid grid-cols-3 gap-4 max-w-lg text-center sm:text-left">
@@ -51,10 +62,115 @@
           <div class="text-2xl font-extrabold text-amber-300 group-hover:underline">{{ question_count }}+</div>
           <div class="text-xs text-indigo-200">Practice &amp; Lab Questions →</div>
         </a>
-        <a href="{% url 'accounts:register' %}" class="group block rounded-lg p-2 -m-2 hover:bg-white/10 transition">
+        <a href="{% url 'schools_page' %}" class="group block rounded-lg p-2 -m-2 hover:bg-white/10 transition">
           <div class="text-2xl font-extrabold text-amber-300 group-hover:underline">50+</div>
           <div class="text-xs text-indigo-200">Seats Per Class Default →</div>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Platform Preview Showcase -->
+  <section id="product-preview" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Inside SutraKaksh</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">See Every Lab Workflow Before You Onboard</h2>
+        <p class="text-sm text-slate-600 mt-1">Switch between the 5 live portals built into SutraKaksh—designed for students, teachers, and practical exams.</p>
+      </div>
+      <a href="{% url 'explore_courses' %}" class="text-xs font-bold text-indigo-700 hover:underline">
+        Try a Sample Lesson Without Login →
+      </a>
+    </div>
+
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3" role="tablist">
+      <button type="button" data-preview-tab="workspace" class="preview-tab-btn bg-indigo-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg">1. Student Coding Workspace</button>
+      <button type="button" data-preview-tab="teacher" class="preview-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-2 rounded-lg">2. Teacher Dashboard</button>
+      <button type="button" data-preview-tab="exam" class="preview-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-2 rounded-lg">3. Practical Exam IDE</button>
+      <button type="button" data-preview-tab="analytics" class="preview-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-2 rounded-lg">4. Performance Analytics</button>
+      <button type="button" data-preview-tab="excel" class="preview-tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-2 rounded-lg">5. Excel Marksheets</button>
+    </div>
+
+    <div class="mt-5">
+      <!-- Panel 1: Student Coding Workspace -->
+      <div id="preview-panel-workspace" class="preview-panel grid grid-cols-1 lg:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-5">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">Class 9 · Python 3</span>
+            <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Learn → Analyse → Design</span>
+          </div>
+          <h3 class="font-bold text-slate-900">Problem: Sum of Even Numbers</h3>
+          <p class="text-xs text-slate-600">Read an integer N and print the sum of all even numbers from 1 to N inclusive.</p>
+          <div class="bg-white border border-slate-200 rounded-lg p-3 text-xs font-mono">
+            <div class="text-slate-400">Sample Input: 6</div>
+            <div class="text-emerald-700 font-semibold mt-1">Expected Output: 12</div>
+          </div>
+        </div>
+        <div class="bg-slate-950 text-slate-100 rounded-lg p-4 text-xs font-mono space-y-3">
+          <div class="text-amber-300">n = int(input())<br>print(sum(i for i in range(2, n + 1, 2)))</div>
+          <div class="border-t border-slate-800 pt-2 flex items-center justify-between">
+            <span class="text-emerald-400 font-bold">Status: ACCEPTED · 100/100</span>
+            <span class="text-slate-400">Sample + Hidden Cases Passed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Teacher Dashboard -->
+      <div id="preview-panel-teacher" class="preview-panel hidden bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-900">Class &amp; Section Filter: Class 9 · Section A</span>
+          <span class="bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded">Seats Configurable (50+ default)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="font-bold text-slate-900">Class 9A (2026–27)</div>
+            <div class="text-slate-500 mt-1">42 / 50 students enrolled</div>
+            <div class="mt-2 text-indigo-700 font-semibold">Progress Matrix · Generate Seat CSV</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="font-bold text-slate-900">Question Bank &amp; Videos</div>
+            <div class="text-slate-500 mt-1">258+ questions · Teacher-only explanation videos</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="font-bold text-slate-900">Timed Lab Tests</div>
+            <div class="text-slate-500 mt-1">Schedule 40-min coding tests &amp; download .xlsx</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Practical Exam IDE -->
+      <div id="preview-panel-exam" class="preview-panel hidden bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-950 text-white rounded-lg px-4 py-2.5 text-xs">
+          <span class="font-bold">Class 12 Practical Exam · CS (083)</span>
+          <span class="bg-amber-400 text-indigo-950 font-extrabold px-2.5 py-0.5 rounded">Timer: 34:18 remaining</span>
+        </div>
+        <p class="text-xs text-slate-600">
+          Includes question switcher (`Q1`, `Q2`), automatic hidden test-case grading, optional copy-paste lock, and tab-switch logging reported directly in the teacher's Excel marksheet.
+        </p>
+      </div>
+
+      <!-- Panel 4: Performance Analytics -->
+      <div id="preview-panel-analytics" class="preview-panel hidden bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3 text-xs">
+        <div class="font-bold text-slate-900">Classroom Completion &amp; Weak-Chapter Matrix</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><div class="text-slate-500">MCQs</div><div class="text-lg font-bold text-indigo-700">92% Avg</div></div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><div class="text-slate-500">Flow-Diagrams</div><div class="text-lg font-bold text-indigo-700">84% Avg</div></div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><div class="text-slate-500">Brainstorming</div><div class="text-lg font-bold text-indigo-700">78% Avg</div></div>
+          <div class="bg-white border border-slate-200 rounded-lg p-3"><div class="text-slate-500">Coding Labs</div><div class="text-lg font-bold text-emerald-700">81% Avg</div></div>
+        </div>
+      </div>
+
+      <!-- Panel 5: Excel Marksheets -->
+      <div id="preview-panel-excel" class="preview-panel hidden bg-slate-50 border border-slate-200 rounded-xl p-5 overflow-x-auto">
+        <table class="w-full text-xs text-left bg-white border border-slate-200 rounded-lg">
+          <thead class="bg-emerald-50 text-emerald-900 uppercase">
+            <tr><th class="px-3 py-2">Seat Code</th><th class="px-3 py-2">Student</th><th class="px-3 py-2">Score</th><th class="px-3 py-2">Max Marks</th><th class="px-3 py-2">Tab Switches</th><th class="px-3 py-2">Status</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="px-3 py-2 font-mono">SCH-12A-01</td><td class="px-3 py-2">Aarav Verma</td><td class="px-3 py-2 font-bold">18.0</td><td class="px-3 py-2">20</td><td class="px-3 py-2">0</td><td class="px-3 py-2 text-emerald-700 font-semibold">Finalized</td></tr>
+            <tr><td class="px-3 py-2 font-mono">SCH-12A-02</td><td class="px-3 py-2">Diya Nair</td><td class="px-3 py-2 font-bold">20.0</td><td class="px-3 py-2">20</td><td class="px-3 py-2">0</td><td class="px-3 py-2 text-emerald-700 font-semibold">Finalized</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -68,9 +184,8 @@
       syllabus.
     </p>
     <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-5">
-      <a href="{% url 'explore_courses' %}?grade=6" class="block bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-md rounded-xl p-5 shadow-sm transition">
-        <span class="text-xs font-bold uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Classes 6–8 ·
-          Foundation</span>
+      <a href="/cbse-class-6/" class="block bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-md rounded-xl p-5 shadow-sm transition">
+        <span class="text-xs font-bold uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">Classes 6–8 · Foundation</span>
         <h3 class="text-lg font-bold text-slate-900 mt-3">CT &amp; AI + Kaushal Bodh</h3>
         <p class="text-sm text-slate-600 mt-2">
           Official CBSE 2026–27 Computational Thinking &amp; AI handbook chapters, interactive MCQs, flowcharts, and
@@ -78,100 +193,91 @@
         </p>
         <div class="mt-3 text-xs font-semibold text-emerald-700">Browse Foundation Courses →</div>
       </a>
-      <a href="{% url 'explore_courses' %}?grade=9" class="block bg-white border border-slate-200 hover:border-amber-400 hover:shadow-md rounded-xl p-5 shadow-sm transition">
-        <span class="text-xs font-bold uppercase text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Classes 9–10 ·
-          Secondary</span>
+      <a href="/cbse-class-9/" class="block bg-white border border-slate-200 hover:border-amber-400 hover:shadow-md rounded-xl p-5 shadow-sm transition">
+        <span class="text-xs font-bold uppercase text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Classes 9–10 · Secondary</span>
         <h3 class="text-lg font-bold text-slate-900 mt-3">CT&amp;AI, IT (402), AI (417), DS (419)</h3>
         <p class="text-sm text-slate-600 mt-2">
-          Compulsory CT&amp;AI modules alongside separate skill-subject question banks and in-browser Python practical
-          labs.
+          Compulsory CT&amp;AI modules alongside separate skill-subject question banks and in-browser Python practical labs.
         </p>
         <div class="mt-3 text-xs font-semibold text-amber-700">Browse Secondary Courses →</div>
       </a>
-      <a href="{% url 'explore_courses' %}?grade=12" class="block bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md rounded-xl p-5 shadow-sm transition">
-        <span class="text-xs font-bold uppercase text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded">Classes 11–12 ·
-          Senior Secondary</span>
+      <a href="/cbse-class-12/" class="block bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md rounded-xl p-5 shadow-sm transition">
+        <span class="text-xs font-bold uppercase text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded">Classes 11–12 · Senior Secondary</span>
         <h3 class="text-lg font-bold text-slate-900 mt-3">CS (083), IP (065), IT (802), AI (843), DS (844)</h3>
         <p class="text-sm text-slate-600 mt-2">
-          Separate board-pathway problem banks, auto-evaluated SQL &amp; Python labs, hidden test cases, and timed
-          practical tests.
+          Separate board-pathway problem banks, auto-evaluated SQL &amp; Python labs, hidden test cases, and timed practical tests.
         </p>
         <div class="mt-3 text-xs font-semibold text-indigo-700">Browse Senior Secondary Courses →</div>
       </a>
     </div>
   </section>
 
-  <!-- Why Schools & Teachers Choose SutraKaksh -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+  <!-- Features Grid -->
+  <section id="features" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
     <h2 class="text-xl font-bold text-slate-900">Built for Real Indian School Computer Labs</h2>
     <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
       <div>
         <div class="font-bold text-indigo-800">4 Question Formats</div>
-        <p class="text-slate-600 mt-1">MCQs, visual Mermaid Flow-Diagrams, Brainstorming reasoning prompts, and
-          Auto-Graded Coding.</p>
+        <p class="text-slate-600 mt-1">MCQs, visual Mermaid Flow-Diagrams, Brainstorming reasoning prompts, and Auto-Graded Coding.</p>
       </div>
       <div>
         <div class="font-bold text-indigo-800">Zero Manual Checking</div>
-        <p class="text-slate-600 mt-1">Timed practical exams with countdown timer, tab-switch log, and one-click
-          <code>.xlsx</code> marksheets.</p>
+        <p class="text-slate-600 mt-1">Timed practical exams with countdown timer, tab-switch log, and one-click <code>.xlsx</code> marksheets.</p>
       </div>
       <div>
         <div class="font-bold text-indigo-800">Teacher-Only Video Guides</div>
-        <p class="text-slate-600 mt-1">Attach explanation videos and editorial solutions visible strictly in the Teacher
-          Question Bank.</p>
+        <p class="text-slate-600 mt-1">Attach explanation videos and editorial solutions visible strictly in the Teacher Question Bank.</p>
       </div>
       <div>
-        <div class="font-bold text-indigo-800">DPDP-Safe &amp; Flexible</div>
-        <p class="text-slate-600 mt-1">Pilot instantly with pseudonymous Seat Codes or enable real student sign-ups (50
-          seats/class default).</p>
+        <div class="font-bold text-indigo-800">Minimal-PII &amp; Flexible</div>
+        <p class="text-slate-600 mt-1">Pilot instantly with pseudonymous Seat Codes or enable real student sign-ups (50 seats/class default).</p>
       </div>
     </div>
   </section>
 
-  <!-- Trusted by Students, Teachers & School Labs -->
+  <!-- Three Role Portals -->
   <section class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-10 shadow-md">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Trusted Learning Methodology</span>
-        <h2 class="text-2xl font-extrabold mt-1">Trusted by Young Coders, Teachers &amp; School Computer Labs</h2>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Three Role-Specific Portals</span>
+        <h2 class="text-2xl font-extrabold mt-1">One Platform for Students, Teachers &amp; School Leadership</h2>
         <p class="text-sm text-indigo-200 mt-1 max-w-2xl">
-          Modeled on proven mastery-first engineering labs—guiding every Class 6–12 student from concept clarity to
-          auto-evaluated code in one unified workspace.
+          Each role opens directly into its dedicated workspace with strict tenant and permission boundaries.
         </p>
       </div>
-      <a href="{% url 'explore_courses' %}"
-        class="shrink-0 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-5 py-2.5 rounded-xl text-sm text-center">
-        Explore Full Syllabus →
+      <a href="{% url 'schools_page' %}"
+         class="shrink-0 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-5 py-2.5 rounded-xl text-sm text-center">
+        View Institutional Guide →
       </a>
     </div>
 
     <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
       <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-amber-300">For Students (Classes 6–12)</div>
-        <h3 class="text-base font-bold mt-1.5">Practice Without Fear</h3>
+        <div class="text-xs font-bold uppercase text-amber-300">Student Portal (Classes 6–12)</div>
+        <h3 class="text-base font-bold mt-1.5">Learn, Practice &amp; Track Progress</h3>
         <p class="text-sm text-indigo-100/90 mt-2 leading-relaxed">
-          Master chapters step-by-step with MCQs, visual flowcharts, guided hints, and instant Python, SQL, C/C++ &amp; Web feedback.
+          Access only your enrolled Class &amp; Section courses, run code in-browser, take timed practical tests, and view your personal scoreboard.
         </p>
       </div>
       <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-emerald-300">For CS &amp; AI Teachers</div>
-        <h3 class="text-base font-bold mt-1.5">Save Hours Every Week</h3>
+        <div class="text-xs font-bold uppercase text-emerald-300">Teacher Portal</div>
+        <h3 class="text-base font-bold mt-1.5">Automate Practical Labs &amp; Grading</h3>
         <p class="text-sm text-indigo-100/90 mt-2 leading-relaxed">
-          Conduct timed practical tests, review student mastery per section, attach teacher-only explanation videos, and download Excel marksheets.
+          Manage Classes &amp; optional Sections, assign questions, launch timed practical exams, watch solution guides, and export Excel marksheets.
         </p>
       </div>
       <div class="bg-white/5 border border-white/10 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-sky-300">For Schools &amp; Principals</div>
-        <h3 class="text-base font-bold mt-1.5">Zero Lab Upgrade Needed</h3>
+        <div class="text-xs font-bold uppercase text-sky-300">School Admin Control</div>
+        <h3 class="text-base font-bold mt-1.5">Isolated Multi-Tenant Rollout</h3>
         <p class="text-sm text-indigo-100/90 mt-2 leading-relaxed">
-          Runs cleanly in any browser on existing school PCs with multi-section classroom isolation and 50+ seats per class out of the box.
+          Allocate per-class seat capacities (50+ default), issue pseudonymous lab seat codes or school codes, and keep school records isolated.
         </p>
       </div>
     </div>
   </section>
 
   <!-- School Demo & Direct Contact CTA -->
-  <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+  <section id="school-demo" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
     <div>
       <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">School Onboarding &amp; Live Demo</span>
       <h2 class="text-xl font-bold text-slate-900 mt-1">Want to Launch SutraKaksh in Your School Computer Lab?</h2>
@@ -180,15 +286,39 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3 shrink-0">
-      <a href="tel:+916200734054"
-        class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold px-5 py-3 rounded-xl text-sm">
+      <a href="tel:+916200734054" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold px-5 py-3 rounded-xl text-sm">
         Call +91 62007 34054
       </a>
-      <a href="https://wa.me/916200734054" target="_blank" rel="noopener noreferrer"
-        class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl text-sm">
+      <a href="https://wa.me/916200734054" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl text-sm">
         WhatsApp Us →
+      </a>
+      <a href="{% url 'schools_page' %}" class="border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold px-5 py-3 rounded-xl text-sm">
+        For Schools →
       </a>
     </div>
   </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const buttons = document.querySelectorAll('.preview-tab-btn');
+  const panels = document.querySelectorAll('.preview-panel');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.getAttribute('data-preview-tab');
+      buttons.forEach(function (b) {
+        b.classList.remove('bg-indigo-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      btn.classList.remove('bg-slate-100', 'text-slate-700');
+      btn.classList.add('bg-indigo-900', 'text-white');
+      panels.forEach(function (p) {
+        p.classList.toggle('hidden', p.id !== 'preview-panel-' + target);
+      });
+    });
+  });
+})();
+</script>
 {% endblock %}

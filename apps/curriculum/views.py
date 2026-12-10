@@ -40,26 +40,29 @@ def render_markdown_safe(md_text: str) -> str:
     return bleach.clean(html, tags=ALLOWED_MD_TAGS, strip=True)
 
 
-def explore_courses(request):
+def explore_courses(request, grade_override: int | None = None):
     """
     Public read-only catalog of all published Class 6-12 courses & question counts.
 
-    Allows principals, teachers, and prospective students to browse the full CBSE 2026-27
-    curriculum before logging in, without exposing hidden test cases or teacher solutions.
+    Supports both query filtering (/explore/?grade=9&subject_area=AI) and dedicated
+    class SEO routes (/cbse-class-6/ .. /cbse-class-12/) without exposing secrets.
     """
-    grade_filter = (request.GET.get("grade") or "").strip()
+    grade_filter = str(grade_override) if grade_override is not None else (request.GET.get("grade") or "").strip()
     class_filter = (request.GET.get("classification") or "").strip()
+    subject_filter = (request.GET.get("subject_area") or "").strip()
     q = (request.GET.get("q") or "").strip()
 
     qs = (
         Course.objects.filter(is_published=True)
-        .prefetch_related("modules__units")
+        .prefetch_related("modules__units__analyse_questions")
         .order_by("grade", "order", "title")
     )
     if grade_filter.isdigit():
         qs = qs.filter(grade=int(grade_filter))
     if class_filter in {c[0] for c in Classification.choices}:
         qs = qs.filter(classification=class_filter)
+    if subject_filter in {s[0] for s in Course.SubjectArea.choices}:
+        qs = qs.filter(subject_area=subject_filter)
     if q:
         qs = qs.filter(
             Q(title__icontains=q)
@@ -72,21 +75,38 @@ def explore_courses(request):
     courses_data = []
     for course in qs:
         modules = list(course.modules.all())
-        units_count = sum(m.units.count() for m in modules)
-        questions_count = sum(
-            1
-            for m in modules
-            for u in m.units.all()
-            if u.question_type != LessonUnit.QuestionType.CONCEPT
+        units = [u for m in modules for u in m.units.all()]
+        units_count = len(units)
+        questions_count = sum(u.analyse_questions.count() for u in units) + sum(
+            1 for u in units if u.question_type == LessonUnit.QuestionType.CODING
         )
+        has_coding_labs = any(u.question_type == LessonUnit.QuestionType.CODING for u in units)
+        first_unit = units[0] if units else None
         courses_data.append(
             {
                 "course": course,
                 "modules_count": len(modules),
                 "units_count": units_count,
                 "questions_count": questions_count,
+                "has_coding_labs": has_coding_labs,
+                "first_unit": first_unit,
             }
         )
+
+    if grade_override is not None:
+        seo_title = f"CBSE Class {grade_override} Computer Science, Coding & AI (2026–27) · SutraKaksh"
+        seo_description = (
+            f"Explore CBSE 2026–27 Class {grade_override} syllabus, chapters, practice questions, "
+            "and practical coding labs on SutraKaksh."
+        )
+        canonical_path = f"/cbse-class-{grade_override}/"
+    else:
+        seo_title = "Explore CBSE 2026–27 Courses (Classes 6–12) · SutraKaksh"
+        seo_description = (
+            "Browse CBSE 2026–27 Computer Science, IT, AI, IP, Data Science, and CT&AI courses "
+            "for Classes 6–12 on SutraKaksh."
+        )
+        canonical_path = "/explore/"
 
     return render(
         request,
@@ -94,10 +114,16 @@ def explore_courses(request):
         {
             "courses_data": courses_data,
             "grade_filter": grade_filter,
+            "grade_override": grade_override,
             "class_filter": class_filter,
+            "subject_filter": subject_filter,
             "q": q,
             "grades": list(range(6, 13)),
             "classifications": Classification.choices,
+            "subject_areas": Course.SubjectArea.choices,
+            "seo_title": seo_title,
+            "seo_description": seo_description,
+            "canonical_path": canonical_path,
         },
     )
 
@@ -112,8 +138,15 @@ def explore_course_detail(request, slug: str):
         is_published=True,
     )
     modules_data = []
+    sample_coding_unit = None
+    sample_lesson_unit = None
     for mod in course.modules.all():
         units = list(mod.units.all())
+        for u in units:
+            if not sample_coding_unit and u.question_type == LessonUnit.QuestionType.CODING:
+                sample_coding_unit = u
+            if not sample_lesson_unit and u.question_type != LessonUnit.QuestionType.CODING:
+                sample_lesson_unit = u
         modules_data.append(
             {
                 "module": mod,
@@ -129,6 +162,51 @@ def explore_course_detail(request, slug: str):
         {
             "course": course,
             "modules_data": modules_data,
+            "sample_coding_unit": sample_coding_unit,
+            "sample_lesson_unit": sample_lesson_unit,
+        },
+    )
+
+
+def explore_unit_preview(request, slug: str, unit_id: int):
+    """
+    Public read-only sample preview of a lesson or coding unit without requiring login.
+
+    Strictly omits answer keys (correct_option, expected_keywords, editorial_code,
+    solution_video_url) and hidden test cases (is_sample=False).
+    """
+    unit = get_object_or_404(
+        LessonUnit.objects.select_related("module", "module__course"),
+        pk=unit_id,
+        module__course__slug=slug,
+        module__course__is_published=True,
+    )
+    course = unit.module.course
+
+    problem = getattr(unit, "problem", None) if unit.question_type == LessonUnit.QuestionType.CODING else None
+    sample_cases = list(problem.test_cases.filter(is_sample=True).order_by("order")) if problem else []
+    analyse_items = [
+        {
+            "prompt_html": render_markdown_safe(q.prompt_md),
+            "diagram_mermaid": q.diagram_mermaid,
+            "options": q.options,
+            "difficulty": q.get_difficulty_display(),
+            "marks": q.marks,
+        }
+        for q in unit.analyse_questions.order_by("order")[:3]
+    ]
+
+    return render(
+        request,
+        "curriculum/explore_unit_preview.html",
+        {
+            "course": course,
+            "unit": unit,
+            "content_html": render_markdown_safe(unit.content_md),
+            "problem": problem,
+            "statement_html": render_markdown_safe(problem.statement_md) if problem else "",
+            "sample_cases": sample_cases,
+            "analyse_items": analyse_items,
         },
     )
 
